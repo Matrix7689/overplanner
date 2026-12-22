@@ -1,12 +1,13 @@
 import { CloudUpload, Loader2, Palette, Pencil, Plug, Plus, Sparkles, SlidersHorizontal, SunMoon, Tags, Trash2, Type, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import type { CategoryDef, ClassifyResult, DashboardLayout, Theme } from "../../shared/types";
+import type { CategoryDef, ClassifyResult, Theme } from "../../shared/types";
 import { useLocation, useNavigate } from "react-router";
 import { CategoryEditor } from "../components/CategoryEditor";
 import { PageHeader } from "../components/PageHeader";
 import { PaletteEditor } from "../components/PaletteEditor";
 import { api } from "../lib/api";
 import { backupFailed } from "../lib/backup";
+import { DASHBOARD_LAYOUTS } from "../lib/dashboardLayouts";
 import { formatDateTime } from "../lib/dates";
 import { FONTS } from "../lib/fonts";
 import { useStore } from "../store/useStore";
@@ -19,12 +20,6 @@ const THEMES: { value: Theme; label: string }[] = [
   { value: "system", label: "System" },
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
-];
-
-const DASHBOARD_LAYOUTS: { value: DashboardLayout; label: string; description: string }[] = [
-  { value: "grid", label: "Grid", description: "A card per category that you can drag to reorder, with a chart and totals above." },
-  { value: "agenda", label: "Agenda", description: "Tasks with dates first, then pinned and recently added ones. Undated tasks are listed by category beside them." },
-  { value: "compact", label: "Compact list", description: "One row per category showing its next task. Click a row to see the rest." },
 ];
 
 // The sections, in page order, for the navigation beside them. Each title's
@@ -73,7 +68,7 @@ export function SettingsPage() {
               label="Dashboard layout"
               value={settings.ui.dashboardLayout}
               onChange={(dashboardLayout) => updateSettings({ ui: { dashboardLayout } })}
-              options={DASHBOARD_LAYOUTS}
+              options={DASHBOARD_LAYOUTS.map(({ value, label }) => ({ value, label }))}
             />
           </div>
           <p className="text-xs text-faint">

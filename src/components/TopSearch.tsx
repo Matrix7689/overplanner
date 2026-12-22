@@ -205,7 +205,7 @@ export function TopSearch() {
   let lastGroup: Group | null = null;
 
   return (
-    <div ref={boxRef} className="relative w-full max-w-2xl">
+    <div ref={boxRef} className="relative w-full min-w-0 max-w-2xl">
       <form
         role="search"
         onSubmit={(e) => {

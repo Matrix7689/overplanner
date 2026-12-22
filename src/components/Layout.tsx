@@ -8,6 +8,7 @@ import { ConfirmHost } from "../ui/Confirm";
 import { TooltipProvider } from "../ui/Tooltip";
 import { BackupStatus } from "./BackupStatus";
 import { ItemEditor } from "./ItemEditor";
+import { LayoutPicker } from "./LayoutPicker";
 import { Sidebar } from "./Sidebar";
 import { TopSearch } from "./TopSearch";
 
@@ -42,7 +43,7 @@ export function Layout() {
       <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top navigation bar on every page: search everything, and backup status. */}
+        {/* Top navigation bar on every page: search everything, the layout picker (Dashboard only), and backup status. */}
         <header className="relative z-20 flex items-center gap-3 border-b border-line/70 bg-(--glass-bg) px-4 py-2.5 backdrop-blur-xl md:px-8">
           <button
             type="button"
@@ -53,7 +54,8 @@ export function Layout() {
             <Menu className="size-5" />
           </button>
           <TopSearch />
-          <div className="ml-auto">
+          <div className="ml-auto flex shrink-0 items-center gap-3">
+            <LayoutPicker />
             <BackupStatus />
           </div>
         </header>
@@ -62,7 +64,8 @@ export function Layout() {
 
         <ItemEditor />
 
-        <main className="flex-1 overflow-y-auto">
+        {/* relative: keeps absolutely positioned content, such as sr-only text, from stretching the page behind it. */}
+        <main className="relative flex-1 overflow-y-auto">
           <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-9">
             <Notice />
             <Content />

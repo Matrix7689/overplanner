@@ -74,7 +74,7 @@ export function DashboardPage() {
     return (
       <>
         <SlimHeader />
-        <CompactLayout cards={shownCards} pinnedOnly={pinnedOnly} onTogglePinned={togglePinned} />
+        <CompactLayout cards={shownCards} onReorder={reorderShown} pinnedOnly={pinnedOnly} onTogglePinned={togglePinned} />
       </>
     );
   }

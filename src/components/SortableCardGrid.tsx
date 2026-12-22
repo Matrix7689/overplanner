@@ -16,16 +16,20 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 type Props = {
   ids: string[];
   onReorder: (ids: string[]) => void;
-  renderCard: (id: string) => ReactNode;
+  // `dragged` is true for the card being dragged, both in its place and under the pointer.
+  renderCard: (id: string, dragged: boolean) => ReactNode;
+  variant?: "cards" | "rows";
 };
 
-// Cards in up to three columns, filled left to right (card 1, 2, 3 across the
-// top row, and so on), so the order reads like Google Keep's. Cards can be
+// "cards" are in up to three columns, filled left to right (card 1, 2, 3 across
+// the top row, and so on), so the order reads like Google Keep's. "rows" are
+// slim, in up to two columns, filled down the first and then the second. Both can be
 // dragged to a new place: with a mouse after a few pixels of movement, on a
 // touch screen after a short long-press, so clicks and scrolling still work.
 // Other cards make room live while dragging; the new order is reported on drop.
-export function SortableCardGrid({ ids, onReorder, renderCard }: Props) {
-  const columns = useColumnCount();
+export function SortableCardGrid({ ids, onReorder, renderCard, variant = "cards" }: Props) {
+  const rows = variant === "rows";
+  const columns = useColumnCount(rows);
   const [draft, setDraft] = useState<string[] | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const lastMove = useRef(0);
@@ -42,11 +46,12 @@ export function SortableCardGrid({ ids, onReorder, renderCard }: Props) {
   };
 
   // Move the dragged card into the hovered card's place. A short cooldown
-  // stops two cards of different heights from swapping back and forth.
+  // stops two cards of different heights from swapping back and forth. Rows go
+  // without it: a quick drag crosses several within the cooldown.
   const onDragOver = ({ active, over }: DragOverEvent) => {
     if (!over || over.id === active.id) return;
     const now = Date.now();
-    if (now - lastMove.current < 120) return;
+    if (!rows && now - lastMove.current < 120) return;
     lastMove.current = now;
     setDraft((current) => {
       const list = current ?? ids;
@@ -67,7 +72,8 @@ export function SortableCardGrid({ ids, onReorder, renderCard }: Props) {
   };
 
   const cols: string[][] = Array.from({ length: columns }, () => []);
-  order.forEach((id, i) => cols[i % columns].push(id));
+  const perColumn = Math.ceil(order.length / columns);
+  order.forEach((id, i) => cols[rows ? Math.floor(i / perColumn) : i % columns].push(id));
 
   return (
     <DndContext
@@ -80,17 +86,17 @@ export function SortableCardGrid({ ids, onReorder, renderCard }: Props) {
     >
       <div className="grid items-start gap-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
         {cols.map((col, i) => (
-          <div key={i} className="flex min-w-0 flex-col gap-4">
+          <div key={i} className={`flex min-w-0 flex-col ${rows ? "gap-2" : "gap-4"}`}>
             {col.map((id) => (
               <SortableCard key={id} id={id} placeholder={id === activeId}>
-                {renderCard(id)}
+                {renderCard(id, id === activeId)}
               </SortableCard>
             ))}
           </div>
         ))}
       </div>
       <DragOverlay dropAnimation={null}>
-        {activeId ? <div className="pop-shadow rotate-1 cursor-grabbing rounded-2xl">{renderCard(activeId)}</div> : null}
+        {activeId ? <div className="pop-shadow rotate-1 cursor-grabbing rounded-2xl">{renderCard(activeId, true)}</div> : null}
       </DragOverlay>
     </DndContext>
   );
@@ -114,15 +120,18 @@ function SortableCard({ id, placeholder, children }: { id: string; placeholder: 
   );
 }
 
-// 1 column on phones, 2 on tablets, 3 from 1024px.
-function useColumnCount(): number {
-  const count = () => (matchMedia("(min-width: 1024px)").matches ? 3 : matchMedia("(min-width: 640px)").matches ? 2 : 1);
+// Cards: 1 column on phones, 2 on tablets, 3 from 1024px. Rows: 2 from 1024px.
+function useColumnCount(rows: boolean): number {
+  const count = () => {
+    if (matchMedia("(min-width: 1024px)").matches) return rows ? 2 : 3;
+    return !rows && matchMedia("(min-width: 640px)").matches ? 2 : 1;
+  };
   const [columns, setColumns] = useState(count);
   useEffect(() => {
     const queries = [matchMedia("(min-width: 1024px)"), matchMedia("(min-width: 640px)")];
     const update = () => setColumns(count());
     queries.forEach((q) => q.addEventListener("change", update));
     return () => queries.forEach((q) => q.removeEventListener("change", update));
-  }, []);
+  }, [rows]);
   return columns;
 }

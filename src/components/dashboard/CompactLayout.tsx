@@ -5,20 +5,24 @@ import { compareNext } from "../../lib/agenda";
 import { isOverdue } from "../../lib/dates";
 import { useStore } from "../../store/useStore";
 import { ItemList } from "../ItemRow";
+import { SortableCardGrid } from "../SortableCardGrid";
 import { PinnedToggle } from "./PinnedToggle";
 import type { CategoryCard } from "./types";
 
 type Props = {
   cards: CategoryCard[]; // already filtered when pinnedOnly is on
+  onReorder: (slugs: string[]) => void;
   pinnedOnly: boolean;
   onTogglePinned: () => void;
 };
 
-// One expandable row per category, in the Grid's order. Two columns on wide
-// screens, filled down the first and then the second; each is its own stack,
-// so expanding a row never moves the other column.
-export function CompactLayout({ cards, pinnedOnly, onTogglePinned }: Props) {
+// One expandable, draggable row per category; the order is shared with the
+// Grid. Two columns on wide screens, each its own stack, so expanding a row
+// never moves the other column.
+export function CompactLayout({ cards, onReorder, pinnedOnly, onTogglePinned }: Props) {
   const expanded = useStore((s) => s.settings.ui.dashboardExpanded);
+  const savedOrder = useStore((s) => s.settings.ui.dashboardOrder);
+  const setDashboardOrder = useStore((s) => s.setDashboardOrder);
   const updateSettings = useStore((s) => s.updateSettings);
   const setExpanded = (slugs: string[]) => updateSettings({ ui: { dashboardExpanded: slugs } });
 
@@ -33,14 +37,23 @@ export function CompactLayout({ cards, pinnedOnly, onTogglePinned }: Props) {
     setExpanded(allOpen ? others : [...others, ...shown]);
   };
 
-  const half = Math.ceil(cards.length / 2);
-  const columns = [cards.slice(0, half), cards.slice(half)];
+  const cardsBySlug = useMemo(() => new Map(cards.map((c) => [c.category.slug, c])), [cards]);
 
   return (
     <section>
-      <div className="mb-3 flex items-center gap-3 px-1">
+      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
         <h2 className="text-sm font-semibold text-title">Categories</h2>
-        <div className="ml-auto flex items-center gap-3">
+        <span className="hidden text-xs text-faint sm:inline">Drag rows to reorder</span>
+        <div className="ml-auto flex items-center gap-2 whitespace-nowrap sm:gap-3">
+          {savedOrder.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setDashboardOrder([])}
+              className="rounded text-xs text-caption underline hover:text-title focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Reset order
+            </button>
+          )}
           {cards.length > 0 && (
             <button
               type="button"
@@ -56,20 +69,15 @@ export function CompactLayout({ cards, pinnedOnly, onTogglePinned }: Props) {
       {cards.length === 0 ? (
         <p className="px-1 py-4 text-sm text-faint">{pinnedOnly ? "No pinned tasks." : "No categories on the Dashboard."}</p>
       ) : (
-        <div className="grid items-start gap-2 lg:grid-cols-2 lg:gap-4">
-          {columns.map((column, i) => (
-            <div key={i} className="flex min-w-0 flex-col gap-2">
-              {column.map((card) => (
-                <CategoryRow
-                  key={card.category.slug}
-                  card={card}
-                  open={expanded.includes(card.category.slug)}
-                  onToggle={() => toggle(card.category.slug)}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
+        <SortableCardGrid
+          variant="rows"
+          ids={shown}
+          onReorder={onReorder}
+          renderCard={(slug, dragged) => (
+            // An open row folds up while it's dragged.
+            <CategoryRow card={cardsBySlug.get(slug)!} open={!dragged && expanded.includes(slug)} onToggle={() => toggle(slug)} />
+          )}
+        />
       )}
     </section>
   );
@@ -103,7 +111,13 @@ function CategoryRow({ card, open, onToggle }: { card: CategoryCard; open: boole
         </button>
       </h3>
       {open && (
-        <div id={panelId} className="border-t border-line">
+        // Only the row itself drags, not its tasks.
+        <div
+          id={panelId}
+          className="cursor-auto border-t border-line"
+          onMouseDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+        >
           {items.length > 0 && (
             <div className="px-4 py-1.5">
               <ItemList items={items} compact endDate="due" />

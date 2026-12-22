@@ -16,8 +16,8 @@ type Props = {
   compact?: boolean;
   // Compact rows leave these out; each option adds one back: a date at the
   // right of the row (when it's due, or when it was added), and the category
-  // badges under the title.
-  endDate?: "due" | "added";
+  // badges under the title. "none" has no date, but the same row layout.
+  endDate?: "due" | "added" | "none";
   badgesBelow?: boolean;
 };
 
@@ -44,7 +44,7 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
   const done = item.status === "done" || item.status === "archived";
   const dueDate = note ? null : item.dueDate;
   const overdue = !done && dueDate !== null && isOverdue(dueDate);
-  const endLabel = endDate === "added" ? formatAddedLabel(item.createdAt) : dueDate && formatDueLabel(dueDate);
+  const endLabel = endDate === "added" ? formatAddedLabel(item.createdAt) : endDate === "due" && dueDate && formatDueLabel(dueDate);
   const snippet = note ? item.body : item.notes;
   const title = displayTitle(item);
   const checked = item.checklist.filter((e) => e.checked).length;
@@ -92,34 +92,37 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
     </button>
   );
 
-  const actions = (
-    <div className="flex shrink-0 gap-0.5">
-      {/* Stays visible on a pinned row, where it marks the pin and unpins on click. */}
-      {(!done || item.pinned) && (
-        <button
-          type="button"
-          onClick={() => void updateItem(item.id, { pinned: !item.pinned })}
-          className={`rounded-lg p-1 transition-opacity hover:bg-soft hover:text-title ${
-            item.pinned
-              ? "text-caption"
-              : "text-faint opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
-          }`}
-          aria-label={item.pinned ? "Unpin" : "Pin"}
-          aria-pressed={item.pinned}
-          title={item.pinned ? "Unpin" : "Pin"}
-        >
-          <Pin className={`size-4 ${item.pinned ? "rotate-45 fill-current" : ""}`} />
-        </button>
-      )}
+  // Buttons other than a pinned row's pin show on hover or keyboard focus.
+  // Rows with an end date do this for the whole group instead, below.
+  const reveal = endDate ? "" : "opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100";
+
+  // Stays visible on a pinned row, where it marks the pin and unpins on click.
+  const pinButton = (!done || item.pinned) && (
+    <button
+      type="button"
+      onClick={() => void updateItem(item.id, { pinned: !item.pinned })}
+      className={`rounded-lg p-1 transition-opacity hover:bg-soft hover:text-title ${
+        item.pinned
+          ? "text-caption"
+          : `text-faint ${reveal} ${
+              endDate ? "hoverable:bg-surface hoverable:opacity-0 hoverable:group-hover:opacity-100 hoverable:focus-visible:opacity-100" : ""
+            }`
+      }`}
+      aria-label={item.pinned ? "Unpin" : "Pin"}
+      aria-pressed={item.pinned}
+      title={item.pinned ? "Unpin" : "Pin"}
+    >
+      <Pin className={`size-4 ${item.pinned ? "rotate-45 fill-current" : ""}`} />
+    </button>
+  );
+
+  const copyAndDelete = (
+    <>
       <button
         type="button"
         onClick={() => void copy(itemAsText({ title: item.title, text: snippet, checklist: item.checklist }))}
-        className={`rounded-lg p-1 transition-opacity hover:bg-soft md:group-hover:opacity-100 md:focus-visible:opacity-100 ${
-          copyState === "copied"
-            ? "text-ok"
-            : copyState === "failed"
-              ? "text-danger"
-              : "text-faint opacity-100 hover:text-title md:opacity-0"
+        className={`rounded-lg p-1 transition-opacity hover:bg-soft ${
+          copyState === "copied" ? "text-ok" : copyState === "failed" ? "text-danger" : `text-faint hover:text-title ${reveal}`
         }`}
         aria-label={COPY_LABELS[copyState]}
         title={COPY_LABELS[copyState]}
@@ -129,13 +132,13 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
       <button
         type="button"
         onClick={() => void remove()}
-        className="rounded-lg p-1 text-faint opacity-100 transition-opacity hover:bg-soft hover:text-danger md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+        className={`rounded-lg p-1 text-faint transition-opacity hover:bg-soft hover:text-danger ${reveal}`}
         aria-label="Delete"
         title="Delete"
       >
         <Trash2 className="size-4" />
       </button>
-    </div>
+    </>
   );
 
   return (
@@ -162,21 +165,42 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
       )}
 
       {endDate ? (
-        // In a narrow row the buttons go under the label, leaving room for the title.
-        <div className="flex shrink-0 flex-col-reverse items-end gap-0.5 @md:flex-row @md:items-start @md:gap-3">
-          {actions}
-          {/* Kept as an empty slot in wide rows so the buttons line up. */}
-          <span
-            className={`shrink-0 text-right text-xs mt-0.5 whitespace-nowrap @md:min-w-20 ${endLabel ? "" : "hidden @md:block"} ${
-              overdue && endDate === "due" ? "font-medium text-danger" : "text-caption"
-            }`}
-          >
-            {endDate === "added" && <span className="sr-only">Added </span>}
-            {endLabel}
-          </span>
+        // The date, then the buttons at the far right. With a mouse the buttons
+        // float over the row's end on hover, so they take no room from the
+        // title; only a pin, or the column it would be in after a date, does.
+        // On touch screens they're always shown, under the date in narrow rows.
+        <div className="group/end flex shrink-0 flex-col items-end gap-0.5 @md:flex-row @md:items-start @md:gap-3 hoverable:flex-row hoverable:items-start hoverable:gap-2">
+          {endLabel && (
+            <span
+              className={`mt-0.5 text-right text-xs whitespace-nowrap transition-opacity hoverable:group-hover:opacity-0 hoverable:group-has-focus-visible/end:opacity-0 ${
+                overdue && endDate === "due" ? "font-medium text-danger" : "text-caption"
+              }`}
+            >
+              {endDate === "added" && <span className="sr-only">Added </span>}
+              {endLabel}
+            </span>
+          )}
+          <div className="relative">
+            {(item.pinned || endLabel) && <div className="hidden w-6 hoverable:block" />}
+            <div className="flex hoverable:absolute hoverable:top-0 hoverable:right-0">
+              <div
+                className={`flex transition-opacity hoverable:rounded-l-lg hoverable:bg-surface hoverable:pl-2 ${
+                  copyState === "idle"
+                    ? "hoverable:opacity-0 hoverable:group-hover:opacity-100 hoverable:has-focus-visible:opacity-100"
+                    : ""
+                }`}
+              >
+                {copyAndDelete}
+              </div>
+              {pinButton}
+            </div>
+          </div>
         </div>
       ) : (
-        actions
+        <div className="flex shrink-0 gap-0.5">
+          {pinButton}
+          {copyAndDelete}
+        </div>
       )}
     </li>
   );

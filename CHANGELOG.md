@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.23.0 - 2026-12-21
+
+- Switch the Dashboard layout from a dropdown in the top bar. It shows on the Dashboard; the setting is still in Settings > Appearance too
+- Compact list: drag rows to reorder them. The order is shared with the Grid, and Reset order brings back the default
+- Dashboard: task text uses the full width of its row, and the pin sits at the far right. Copy and Delete appear beside it on hover
+- Fixed the whole page being able to scroll behind a long Dashboard, which could leave part of the screen blank
+
 ## 0.22.0 - 2026-12-21
 
 - Two new Dashboard layouts, picked in Settings > Appearance > Dashboard layout. The card view is now called Grid and stays the default

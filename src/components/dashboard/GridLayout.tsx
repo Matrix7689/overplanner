@@ -199,7 +199,7 @@ function Swimlane({ category, items, noteCount }: { category: CategoryDef; items
         {shown.length === 0 ? (
           <p className="py-2 text-sm text-faint">Nothing open</p>
         ) : (
-          <ItemList items={shown} hideCategory={category.slug} compact />
+          <ItemList items={shown} hideCategory={category.slug} compact endDate="none" />
         )}
       </div>
       {(more > 0 || noteCount > 0) && (

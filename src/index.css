@@ -3,6 +3,9 @@
 /* `dark:` applies in dark mode and inside always-dark areas such as the sidebar. */
 @custom-variant dark (&:where(.dark, .dark *, .surface-dark, .surface-dark *));
 
+/* `hoverable:` applies on larger screens with a mouse, where buttons can wait for a hover. */
+@custom-variant hoverable (@media (hover: hover) and (min-width: 48rem));
+
 /* The default palette: #1A120E #3A2418 #6B4A2E #A88462 #D5C4AE #4A4A46.
    Those six are exact stops below and the rest are mixed from them. A custom
    palette from Settings overrides every stop inline on <html>, using the same

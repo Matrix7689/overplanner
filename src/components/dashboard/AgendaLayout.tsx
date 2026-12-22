@@ -133,7 +133,7 @@ function UndatedList({ group, onBack }: { group: UndatedGroup; onBack: () => voi
   );
 }
 
-type EndDate = "due" | "added";
+type EndDate = "due" | "added" | "none";
 
 function Group({ title, tasks, danger, endDate }: { title: string; tasks: Task[]; danger?: boolean; endDate?: EndDate }) {
   if (tasks.length === 0) return null;
@@ -172,7 +172,7 @@ function Later({ tasks }: { tasks: Task[] }) {
   );
 }
 
-function TaskCard({ tasks, endDate, hideCategory }: { tasks: Task[]; endDate?: EndDate; hideCategory?: string }) {
+function TaskCard({ tasks, endDate = "none", hideCategory }: { tasks: Task[]; endDate?: EndDate; hideCategory?: string }) {
   return (
     <div className="card-shadow rounded-2xl border border-line bg-surface px-4 py-1.5">
       <ItemList items={tasks} compact badgesBelow endDate={endDate} hideCategory={hideCategory} />

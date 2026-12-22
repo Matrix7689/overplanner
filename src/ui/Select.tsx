@@ -1,11 +1,11 @@
 import * as RadixSelect from "@radix-ui/react-select";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 import { tv } from "tailwind-variants";
 
 // Radix doesn't allow an item with an empty value, so "" maps to this inside.
 const EMPTY = "__empty__";
 
-export type SelectOption = { value: string; label: string; color?: string; indent?: boolean };
+export type SelectOption = { value: string; label: string; color?: string; icon?: LucideIcon; indent?: boolean };
 
 const trigger = tv({
   base: "inline-flex max-w-full items-center justify-between gap-1.5 border border-line bg-surface text-body transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent data-[placeholder]:text-caption",
@@ -26,10 +26,13 @@ type Props = {
   // Shown when value is "" and no option has that value (a "+ Add" style picker).
   placeholder?: string;
   size?: "xs" | "sm";
+  // Options with icons: show just the chosen one's icon where there's little room.
+  iconOnlyOnPhones?: boolean;
   className?: string;
 };
 
-export function Select({ value, onChange, options, label, placeholder, size, className }: Props) {
+export function Select({ value, onChange, options, label, placeholder, size, iconOnlyOnPhones, className }: Props) {
+  const Icon = options.find((o) => o.value === value)?.icon;
   const hasEmptyOption = options.some((o) => o.value === "");
   return (
     <RadixSelect.Root
@@ -37,7 +40,8 @@ export function Select({ value, onChange, options, label, placeholder, size, cla
       onValueChange={(v) => onChange(v === EMPTY ? "" : v)}
     >
       <RadixSelect.Trigger aria-label={label} className={trigger({ size, className })}>
-        <span className="truncate">
+        {Icon && <Icon className="size-3.5 shrink-0 text-caption" aria-hidden />}
+        <span className={`truncate ${iconOnlyOnPhones ? "hidden sm:inline sm:flex-1 sm:text-left" : ""}`}>
           <RadixSelect.Value placeholder={placeholder} />
         </span>
         <RadixSelect.Icon>
@@ -60,6 +64,7 @@ export function Select({ value, onChange, options, label, placeholder, size, cla
                 } relative`}
               >
                 {o.color && <span className="cat-dot size-2 shrink-0 rounded-full" style={{ backgroundColor: o.color }} aria-hidden />}
+                {o.icon && <o.icon className="size-4 shrink-0 text-caption" aria-hidden />}
                 <RadixSelect.ItemText>{o.label}</RadixSelect.ItemText>
                 <RadixSelect.ItemIndicator className="absolute right-2">
                   <Check className="size-3.5 text-accent" />
