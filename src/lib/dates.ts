@@ -44,6 +44,17 @@ export function formatDueLabel(iso: string): string {
   });
 }
 
+// The day something was added: "Today", "Yesterday", "Dec 17", or
+// "Dec 17, 2025" for another year.
+export function formatAddedLabel(timestamp: string): string {
+  const added = new Date(timestamp);
+  const iso = toLocalISODate(added);
+  if (iso === todayISO()) return "Today";
+  if (iso === toLocalISODate(addDays(new Date(), -1))) return "Yesterday";
+  const year = added.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
+  return added.toLocaleDateString(undefined, { month: "short", day: "numeric", year });
+}
+
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString(undefined, {
     month: "short",

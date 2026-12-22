@@ -175,7 +175,7 @@ function Preview({ palette, mode }: { palette: Palette; mode: "light" | "dark" }
 
       <div className="min-w-0 flex-1 space-y-2 p-3">
         <p className="text-[11px] font-semibold tracking-wide text-caption uppercase">{mode} mode</p>
-        <p className="text-base font-bold text-title">Good morning</p>
+        <p className="text-base font-bold text-title">9:30 AM</p>
         <div className="card-shadow space-y-2 rounded-xl border border-line bg-surface p-2.5">
           <div className="flex items-center gap-2 text-xs text-body">
             <Checkbox round checked={false} onChange={() => {}} label="Example task" />

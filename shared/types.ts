@@ -8,6 +8,7 @@ import type {
   ChecklistEntrySchema,
   ClassifyRequestSchema,
   CreateItemUnion,
+  DashboardLayoutSchema,
   FeedbackEntrySchema,
   FontSchema,
   ItemKindSchema,
@@ -117,6 +118,7 @@ export type Palette = z.infer<typeof PaletteSchema>;
 export type FontId = z.infer<typeof FontSchema>;
 export type UpdateCategoryInput = z.input<typeof UpdateCategorySchema>;
 export type CreateCategoryInput = z.input<typeof CreateCategorySchema>;
+export type DashboardLayout = z.infer<typeof DashboardLayoutSchema>;
 export type SidebarSection = z.infer<typeof SidebarSectionSchema>;
 export type Settings = z.infer<typeof SettingsSchema>;
 export type SettingsPatch = z.input<typeof SettingsPatchSchema>;
@@ -126,7 +128,16 @@ export const DEFAULT_SETTINGS: Settings = {
   maybeThreshold: 0.4,
   backupPath: "",
   backupKeep: 28, // one week of 6-hourly backups
-  ui: { theme: "system", font: "plus-jakarta-sans", customPalette: null, sidebarCollapsed: false, collapsedSections: [], dashboardOrder: [] },
+  ui: {
+    theme: "system",
+    font: "plus-jakarta-sans",
+    customPalette: null,
+    sidebarCollapsed: false,
+    collapsedSections: [],
+    dashboardOrder: [],
+    dashboardLayout: "grid",
+    dashboardExpanded: [],
+  },
 };
 
 // Deleted items are purged this many days after deletedAt.

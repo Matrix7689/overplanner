@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from "../../shared/types";
 import type {
   BackupStatus,
   CategoryDef,
@@ -36,6 +37,13 @@ function json(method: string, body: unknown): RequestInit {
   return { method, body: JSON.stringify(body) };
 }
 
+// A server still running an older version than the page (after an update, before
+// its restart) leaves out newer settings, so fill those in with the defaults.
+async function requestSettings(init?: RequestInit): Promise<Settings> {
+  const settings = await request<Settings>("/settings", init);
+  return { ...DEFAULT_SETTINGS, ...settings, ui: { ...DEFAULT_SETTINGS.ui, ...settings.ui } };
+}
+
 export const api = {
   categories: () => request<CategoryDef[]>("/categories"),
 
@@ -70,7 +78,7 @@ export const api = {
 
   runBackup: () => request<BackupStatus>("/backup", { method: "POST" }),
 
-  settings: () => request<Settings>("/settings"),
+  settings: () => requestSettings(),
 
-  updateSettings: (patch: SettingsPatch) => request<Settings>("/settings", json("PATCH", patch)),
+  updateSettings: (patch: SettingsPatch) => requestSettings(json("PATCH", patch)),
 };

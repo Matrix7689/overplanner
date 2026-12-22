@@ -24,7 +24,7 @@ type Destination = { title: string; subtitle: string; keywords: string[]; to: st
 
 // Settings sections link to their anchors on the Settings page.
 const SETTINGS: Destination[] = [
-  { title: "Appearance", subtitle: "Theme: system, light or dark", keywords: ["dark mode", "light mode", "theme"], to: "/settings#appearance" },
+  { title: "Appearance", subtitle: "Theme and Dashboard layout", keywords: ["dark mode", "light mode", "theme", "dashboard layout", "agenda", "compact", "grid"], to: "/settings#appearance" },
   { title: "Font", subtitle: "Change the app's font", keywords: ["typeface", "text", "serif", "monospace"], to: "/settings#font" },
   { title: "Categories", subtitle: "Edit or delete categories", keywords: ["rename", "category color", "keywords", "lists", "subcategory"], to: "/settings#categories" },
   { title: "Theme colors", subtitle: "Your own HEX colors, with previews", keywords: ["palette", "hex", "color", "colour", "custom theme", "preview"], to: "/settings#theme-colors" },

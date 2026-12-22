@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.0 - 2026-12-21
+
+- Two new Dashboard layouts, picked in Settings > Appearance > Dashboard layout. The card view is now called Grid and stays the default
+- Agenda: tasks with dates first (Overdue, Today, This week, Later), then pinned tasks and the 10 most recently added. Beside them, undated tasks are counted per category; click a category to list its tasks
+- Compact list: one row per category with its next task, overdue count and open count. Click a row to see all its tasks; open rows are remembered
+- Dashboard: the greeting is replaced by the current time, with the date and year above it
+
 ## 0.21.0 - 2026-11-10
 
 - Theme presets: your current colors are now the "Mocha" preset, joined by Orange, Teal, Deep Ocean and Forest. Pick one to preview it, adjust any of its colors, then Apply

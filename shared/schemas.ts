@@ -232,6 +232,10 @@ export const PaletteSchema = z.object({
 // Fonts bundled with the app (see src/lib/fonts.ts). "system" uses the device's.
 export const FontSchema = z.enum(["plus-jakarta-sans", "inter", "dm-sans", "nunito", "lora", "jetbrains-mono", "system"]);
 
+// How the Dashboard shows open tasks: cards per category, what needs
+// attention, or one expandable row per category.
+export const DashboardLayoutSchema = z.enum(["grid", "agenda", "compact"]);
+
 const UiSchema = z.looseObject({
   theme: ThemeSchema.default("system"),
   font: FontSchema.default("plus-jakarta-sans"),
@@ -241,6 +245,8 @@ const UiSchema = z.looseObject({
   // Dashboard card order as category slugs. Categories not listed (new ones)
   // follow in their categories.json order. Empty means the default order.
   dashboardOrder: z.array(z.string()).default([]),
+  dashboardLayout: DashboardLayoutSchema.default("grid"),
+  dashboardExpanded: z.array(z.string()).default([]), // category slugs open in the compact layout
 });
 
 const SettingsBaseSchema = z.object({
@@ -269,6 +275,8 @@ const UiPatchSchema = z.looseObject({
   sidebarCollapsed: z.boolean().optional(),
   collapsedSections: z.array(SidebarSectionSchema).optional(),
   dashboardOrder: z.array(z.string()).optional(),
+  dashboardLayout: DashboardLayoutSchema.optional(),
+  dashboardExpanded: z.array(z.string()).optional(),
 });
 
 export const SettingsPatchSchema = SettingsBaseSchema.omit({ ui: true }).extend({ ui: UiPatchSchema }).strict().partial();

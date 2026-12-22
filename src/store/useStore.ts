@@ -279,7 +279,7 @@ export function withDescendants(categories: CategoryDef[], slug: string): Set<st
 }
 
 // Items filed under any of the given slugs, each once.
-export function inCategories(items: Item[], slugs: Set<string>): Item[] {
+export function inCategories<T extends Item>(items: T[], slugs: Set<string>): T[] {
   return items.filter((it) => it.status !== "deleted" && it.categories.some((s) => slugs.has(s)));
 }
 
