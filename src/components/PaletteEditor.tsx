@@ -54,7 +54,7 @@ export function PaletteEditor() {
         <p className="mb-2 text-xs font-medium text-caption">
           Presets <span className="font-normal text-faint">· In use: {appliedName}</span>
         </p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {PRESETS.map((p) => (
             <button
               key={p.id}
@@ -166,9 +166,9 @@ function Preview({ palette, mode }: { palette: Palette; mode: "light" | "dark" }
       style={paletteVars(palette)}
       className={`surface-${mode} flex overflow-hidden rounded-xl border border-line bg-page [background-image:var(--page-glow)]`}
     >
-      <div className="surface-dark w-24 shrink-0 space-y-1 bg-linear-to-b from-brand-900 to-brand-950 p-2 text-xs sm:w-28">
+      <div className="surface-dark w-24 shrink-0 space-y-1 bg-linear-to-b from-surface to-page p-2 text-xs sm:w-28">
         <p className="px-2 py-1 font-semibold text-title">Overplanner</p>
-        <p className="rounded-lg bg-brand-700/80 px-2 py-1 font-medium text-title">Dashboard</p>
+        <p className="rounded-lg nav-current px-2 py-1 font-medium text-title">Dashboard</p>
         <p className="px-2 py-1 text-body">Inbox</p>
         <p className="px-2 py-1 text-body">Calendar</p>
       </div>
@@ -176,7 +176,7 @@ function Preview({ palette, mode }: { palette: Palette; mode: "light" | "dark" }
       <div className="min-w-0 flex-1 space-y-2 p-3">
         <p className="text-[11px] font-semibold tracking-wide text-caption uppercase">{mode} mode</p>
         <p className="text-base font-bold text-title">9:30 AM</p>
-        <div className="card-shadow space-y-2 rounded-xl border border-line bg-surface p-2.5">
+        <div className="card-shadow space-y-2 rounded-xl border border-line bg-card p-2.5">
           <div className="flex items-center gap-2 text-xs text-body">
             <Checkbox round checked={false} onChange={() => {}} label="Example task" />
             <span className="truncate">Order new beans</span>

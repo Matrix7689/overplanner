@@ -53,6 +53,7 @@
 @theme inline {
   --color-page: var(--page-bg);
   --color-surface: var(--ui-bg);
+  --color-card: var(--card-bg);
   --color-soft: var(--ui-soft-bg);
   --color-line: var(--ui-border-color);
   --color-title: var(--title-text-color);
@@ -72,31 +73,35 @@
 
 /* Mixed text and surface colours that aren't worth a stop on the scale. */
 :root {
-  --brand-soft-dark: #462e1e;
-  --brand-caption-dark: #c2b19c;
-  --brand-faint-dark: #b9a793;
+  --brand-caption-dark: #beb6ae;
+  --brand-faint-dark: #b3aba4;
   --brand-faint-light: #544a3f;
+  /* How far the second accent sits from the first around the colour wheel. */
+  --glow-shift: -42;
 }
 
 /* .surface-light and .surface-dark re-declare these tokens, so an element can
    carry its own stops: that's how the Settings previews show a draft palette. */
 :root,
 .surface-light {
-  --page-bg: var(--color-brand-200);
-  --page-glow: radial-gradient(900px 480px at 85% -10%, color-mix(in srgb, var(--color-brand-300) 80%, transparent), transparent),
-    radial-gradient(760px 420px at 5% 110%, color-mix(in srgb, var(--color-brand-500) 14%, transparent), transparent);
-  --ui-bg: var(--color-brand-50);
-  --ui-soft-bg: var(--color-brand-100);
-  --ui-border-color: var(--color-brand-300);
+  --page-bg: var(--color-brand-100);
+  --page-glow: radial-gradient(900px 480px at 85% -10%, color-mix(in srgb, var(--accent-color) 16%, transparent), transparent),
+    radial-gradient(760px 420px at 5% 110%, color-mix(in srgb, var(--accent-2-color) 12%, transparent), transparent);
+  --ui-bg: color-mix(in srgb, var(--color-brand-50) 45%, white);
+  --card-bg: color-mix(in srgb, var(--ui-bg) 84%, transparent);
+  --thumb-bg: white;
+  --ui-soft-bg: color-mix(in srgb, var(--color-brand-950) 6%, transparent);
+  --ui-border-color: color-mix(in srgb, var(--color-brand-950) 13%, transparent);
   --title-text-color: var(--color-brand-950);
   --body-text-color: var(--color-brand-900);
   --caption-text-color: var(--color-brand-neutral);
   --faint-text-color: var(--brand-faint-light);
   --accent-color: var(--color-brand-600);
+  --accent-2-color: oklch(from var(--accent-color) l c calc(h + var(--glow-shift)));
   --link-color: var(--color-brand-700);
   --action-from: var(--color-brand-700);
-  --action-to: var(--color-brand-800);
-  --action-border: var(--color-brand-900);
+  --action-to: oklch(from var(--color-brand-700) l c calc(h + var(--glow-shift)));
+  --action-border: color-mix(in srgb, var(--color-brand-700) 80%, black);
   --on-action-color: var(--color-brand-50);
   --danger-color: #97291a;
   --danger-soft-bg: #f5d9cf;
@@ -118,20 +123,23 @@
 html.dark,
 .surface-dark {
   --page-bg: var(--color-brand-950);
-  --page-glow: radial-gradient(900px 480px at 85% -10%, color-mix(in srgb, var(--color-brand-700) 40%, transparent), transparent),
-    radial-gradient(760px 420px at 5% 110%, color-mix(in srgb, var(--color-brand-900) 80%, transparent), transparent);
-  --ui-bg: var(--color-brand-900);
-  --ui-soft-bg: var(--brand-soft-dark);
-  --ui-border-color: var(--color-brand-700);
+  --page-glow: radial-gradient(900px 480px at 85% -10%, color-mix(in srgb, var(--accent-color) 13%, transparent), transparent),
+    radial-gradient(760px 420px at 5% 110%, color-mix(in srgb, var(--accent-2-color) 10%, transparent), transparent);
+  --ui-bg: color-mix(in srgb, var(--color-brand-900) 60%, var(--color-brand-950));
+  --card-bg: color-mix(in srgb, var(--ui-bg) 84%, transparent);
+  --thumb-bg: color-mix(in srgb, var(--color-brand-100) 15%, var(--ui-bg));
+  --ui-soft-bg: color-mix(in srgb, var(--color-brand-100) 8%, transparent);
+  --ui-border-color: color-mix(in srgb, var(--color-brand-100) 11%, transparent);
   --title-text-color: var(--color-brand-100);
-  --body-text-color: var(--color-brand-300);
+  --body-text-color: color-mix(in srgb, var(--color-brand-100) 86%, var(--color-brand-950));
   --caption-text-color: var(--brand-caption-dark);
   --faint-text-color: var(--brand-faint-dark);
   --accent-color: var(--color-brand-500);
+  --accent-2-color: oklch(from var(--accent-color) l c calc(h + var(--glow-shift)));
   --link-color: var(--color-brand-300);
-  --action-from: var(--color-brand-300);
-  --action-to: var(--color-brand-500);
-  --action-border: var(--color-brand-500);
+  --action-from: var(--color-brand-500);
+  --action-to: var(--accent-2-color);
+  --action-border: color-mix(in srgb, var(--color-brand-500) 70%, transparent);
   --on-action-color: var(--color-brand-950);
   --danger-color: #f7a08e;
   --danger-soft-bg: #5c2418;
@@ -150,6 +158,16 @@ html.dark,
 
 html.dark {
   color-scheme: dark;
+}
+
+/* The page you're on, in the sidebar: a tint that fades out, not a solid block. */
+@utility nav-current {
+  background-image: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--accent-color) 24%, transparent),
+    color-mix(in srgb, var(--accent-2-color) 9%, transparent)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 26%, transparent);
 }
 
 @utility card-shadow {
@@ -192,7 +210,7 @@ body {
 /* Thin, palette-coloured scrollbars. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--ui-border-color) transparent;
+  scrollbar-color: color-mix(in srgb, var(--caption-text-color) 32%, transparent) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

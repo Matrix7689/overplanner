@@ -94,7 +94,7 @@ export function QuickAdd({ placeholder = "Add a task, note or link…", categori
   return (
     <form
       onSubmit={submit}
-      className="card-shadow space-y-2.5 rounded-2xl border border-line bg-surface p-2.5 transition-colors focus-within:border-accent/60"
+      className="card-shadow space-y-2.5 rounded-2xl border border-line bg-card p-2.5 transition-colors focus-within:border-accent/60"
     >
       <div className="flex items-start gap-2">
         <textarea

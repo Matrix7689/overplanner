@@ -98,7 +98,7 @@ export function AgendaLayout({ tasks, categories, orderedCategories }: Props) {
 
 function Empty({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="card-shadow rounded-2xl border border-line bg-surface px-4 py-8 text-center">
+    <div className="card-shadow rounded-2xl border border-line bg-card px-4 py-8 text-center">
       <p className="text-sm font-semibold text-title">{title}</p>
       <p className="mt-1 text-xs text-caption">{children}</p>
     </div>
@@ -175,7 +175,7 @@ function Later({ tasks }: { tasks: Task[] }) {
 
 function TaskCard({ tasks, endDate = "none", hideCategory }: { tasks: Task[]; endDate?: EndDate; hideCategory?: string }) {
   return (
-    <div className="card-shadow rounded-2xl border border-line bg-surface px-4 py-1.5">
+    <div className="card-shadow rounded-2xl border border-line bg-card px-4 py-1.5">
       <ItemList items={tasks} compact badgesBelow endDate={endDate} hideCategory={hideCategory} />
     </div>
   );
@@ -191,7 +191,7 @@ function NoDatePanel({ total, groups, selected, onSelect }: PanelProps) {
         No date
         <Count>{total}</Count>
       </h2>
-      <div className="card-shadow rounded-2xl border border-line bg-surface p-1.5">
+      <div className="card-shadow rounded-2xl border border-line bg-card p-1.5">
         {total === 0 && <p className="px-2.5 py-2 text-sm text-faint">Nothing without a date</p>}
         <ul>
           {groups.map((g) => {

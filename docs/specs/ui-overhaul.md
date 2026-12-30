@@ -12,7 +12,7 @@
 
 **Must not change:** stored data (beyond filling blank icons), routes, keyboard use, palettes and fonts, the three Dashboard layouts, drag to reorder.
 
-**Not in this version:** animated backgrounds, custom cursors, 3D cards, image galleries, reminders, voice capture.
+**Not in this version:** animated backgrounds (added later, in 0.25.2, on request: one, `GhostFibers`, that stops when idle), custom cursors, 3D cards, image galleries, reminders, voice capture.
 
 ## 2. Where the code differs from the request
 
@@ -23,7 +23,7 @@ I read all 19 ReactBits components and checked them against the app. The code wi
 | `SloshGauge` also uses WebGL, accepts only HEX colours, and keeps moving for as long as it's visible. | Loaded lazily, given resolved colours, and changed to stop when the level settles. |
 | `SwipeRow` captures the pointer as soon as a row is pressed. That would swallow clicks on the checkbox, title and buttons inside it. It also adds an extra "actions" tab stop to every row. | The copy captures only after a sideways touch movement. The extra button is removed. |
 | `WarmTooltip` wraps its child in an inline `span`, which breaks full-width sidebar links. Its touch long-press captures the pointer and blocks the next click. | The copy attaches to the child directly and ignores touch, as today. |
-| `BranchedMenu` draws buttons, not links. It has no counts, icons-only mode or link to the current page. | Port only the branch lines. |
+| `BranchedMenu` draws buttons, not links. It has no counts, icons-only mode or link to the current page. | Port only the branch lines. Done early, in 0.25.1. |
 | `Stack` treats every drag direction as "send to back", identifies cards by position, and leaves hidden cards reachable by Tab. | The copy uses item ids and makes hidden cards inert. Dragging only ever means Skip. |
 | `ClickSpark` draws on a 2D canvas, and category colours are already HEX. | No token lookup needed, except the accent for uncategorized tasks. |
 | `SpringCheck` toggles on Enter. Today's checkbox only toggles on Space. | The copy ignores Enter. |
@@ -127,7 +127,7 @@ After phase 2 is accepted, remove `@radix-ui/react-checkbox`, `react-slider` and
 | `PageHeader` | Kept | New optional icon |
 | `PaletteEditor` | Kept | Its previews show the new checkbox and the plain button |
 | `QuickAdd` | Kept | `specular` Add, and `@` (section 7.8) |
-| `Sidebar` | Ported: `BranchedMenu` lines | Lines join a parent to its subcategories, and the line to the current page is drawn in the accent colour. Links, counts, `aria-current`, folding, icons-only mode and Add are unchanged. No lines in icons-only mode |
+| `Sidebar` | Ported: `BranchedMenu` lines | Lines join each section heading to its entries and a parent to its subcategories, and the line to the current page is drawn in the accent colour. Links, counts, `aria-current`, folding, icons-only mode and Add are unchanged. No lines in icons-only mode |
 | `SortableCardGrid` | Kept (`@dnd-kit`) | Shares the "is dragging" flag |
 | `TopSearch` | Kept | Icons in results, `StatusMark` spinner |
 
@@ -518,7 +518,7 @@ Every phase ends with: typecheck and tests pass, size within budget, the matrix 
 
 ### Phase 3: cards, sidebar and Results (0.26.0)
 
-`SpotlightCard`, `Counter`, `LatticeLoader`, `StatusMark`, error toasts, branch lines, `ActivityRibbon` at 14 days, lazy pages.
+`SpotlightCard`, `Counter`, `LatticeLoader`, `StatusMark`, error toasts, `ActivityRibbon` at 14 days, lazy pages.
 
 - [ ] Dragging cards works by mouse and long-press, with no glow during the drag.
 - [ ] With the page left alone for over 60 seconds, a refresh replays no animation, and a performance recording shows no repeated animation frames.

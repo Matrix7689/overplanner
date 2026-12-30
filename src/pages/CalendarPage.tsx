@@ -51,7 +51,7 @@ export function CalendarPage() {
                 {g.label}
                 {g.key !== "overdue" && <span className="ml-2 font-normal text-faint">{g.key}</span>}
               </h2>
-              <div className="card-shadow rounded-2xl border border-line bg-surface px-4">
+              <div className="card-shadow rounded-2xl border border-line bg-card px-4">
                 <ItemList items={g.items} />
               </div>
             </section>

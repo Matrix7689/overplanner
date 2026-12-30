@@ -35,7 +35,7 @@ export function DevPage() {
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="card-shadow rounded-2xl border border-line bg-surface p-4">
+    <section className="card-shadow rounded-2xl border border-line bg-card p-4">
       <h2 className="mb-3 text-sm font-semibold text-title">{title}</h2>
       {children}
     </section>

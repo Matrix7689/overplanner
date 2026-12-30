@@ -213,7 +213,7 @@ export function TopSearch() {
           e.preventDefault();
           void search();
         }}
-        className="card-shadow flex items-center card-shadow rounded-2xl border border-line bg-surface transition-colors focus-within:border-accent"
+        className="card-shadow flex items-center card-shadow rounded-2xl border border-line bg-card transition-colors focus-within:border-accent"
       >
         <input
           ref={inputRef}
@@ -250,7 +250,7 @@ export function TopSearch() {
         <button
           type="submit"
           aria-label="Search"
-          className="m-1 flex items-center rounded-lg bg-linear-to-b from-(--action-from) to-(--action-to) p-1.5 text-on-action transition-[filter] hover:brightness-110"
+          className="m-1 flex items-center rounded-lg bg-soft p-1.5 text-body transition-colors hover:text-title focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
         >
           {loading ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
         </button>

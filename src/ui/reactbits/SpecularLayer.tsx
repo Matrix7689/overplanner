@@ -19,8 +19,9 @@ const THICKNESS = 1.2;
 const GLOW = 1;
 const PROXIMITY = 250;
 
-const LINE_COLOR = "color-mix(in srgb, white 75%, var(--accent-color))";
-const BASE_COLOR = "var(--action-border)";
+// A button can set its own (see "glass" in ui/Button).
+const LINE_COLOR = "var(--specular-line, color-mix(in srgb, white 75%, var(--accent-color)))";
+const BASE_COLOR = "var(--specular-rim, var(--action-border))";
 
 const VERTEX = `#version 300 es
 in vec2 aPosition;

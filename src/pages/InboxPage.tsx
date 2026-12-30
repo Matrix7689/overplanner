@@ -26,7 +26,7 @@ export function InboxPage() {
       {inbox.length === 0 ? (
         <p className="py-10 text-center text-sm text-faint">Inbox zero.</p>
       ) : (
-        <div className="divide-y divide-line card-shadow rounded-2xl border border-line bg-surface px-4">
+        <div className="divide-y divide-line card-shadow rounded-2xl border border-line bg-card px-4">
           {inbox.map((it) => (
             <InboxRow key={it.id} item={it} />
           ))}

@@ -32,7 +32,7 @@ export function Segmented<T extends string>({ value, onChange, options, label, c
         ),
       }))}
       trackColor="var(--ui-soft-bg)"
-      thumbColor="var(--ui-bg)"
+      thumbColor="var(--thumb-bg)"
       textColor="var(--caption-text-color)"
       activeTextColor="var(--title-text-color)"
       className={className}

@@ -11,6 +11,7 @@ import { SortableCardGrid } from "../SortableCardGrid";
 import { CurrentDate, CurrentTime } from "./Clock";
 import { DashboardQuickAdd } from "./DashboardQuickAdd";
 import { PinnedToggle } from "./PinnedToggle";
+import { ResetOrder } from "./ResetOrder";
 import type { CategoryCard } from "./types";
 
 const LANE_LIMIT = 5;
@@ -26,8 +27,6 @@ type Props = {
 export function GridLayout({ cards, onReorder, pinnedOnly, onTogglePinned }: Props) {
   const categories = useStore((s) => s.categories);
   const items = useStore((s) => s.items);
-  const savedOrder = useStore((s) => s.settings.ui.dashboardOrder);
-  const setDashboardOrder = useStore((s) => s.setDashboardOrder);
   const cardsBySlug = useMemo(() => new Map(cards.map((c) => [c.category.slug, c])), [cards]);
 
   const stats = useMemo(() => {
@@ -76,19 +75,11 @@ export function GridLayout({ cards, onReorder, pinnedOnly, onTogglePinned }: Pro
       </section>
 
       <section>
-        <div className="mb-3 flex items-baseline gap-3 px-1">
+        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
           <h2 className="text-sm font-semibold text-title">Categories</h2>
           <span className="hidden text-xs text-faint sm:inline">Drag cards to reorder</span>
-          <div className="ml-auto flex items-center gap-3">
-            {savedOrder.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setDashboardOrder([])}
-                className="text-xs text-caption underline hover:text-title"
-              >
-                Reset order
-              </button>
-            )}
+          <div className="ml-auto flex items-center gap-2">
+            <ResetOrder />
             <PinnedToggle on={pinnedOnly} onToggle={onTogglePinned} />
           </div>
         </div>
@@ -117,7 +108,7 @@ function OpenTasksPie({ rows }: { rows: CategoryCount[] }) {
   const sum = rows.reduce((n, r) => n + r.count, 0);
 
   return (
-    <div className="card-shadow col-span-2 flex min-w-0 items-center gap-4 rounded-2xl border border-line bg-surface p-3 lg:col-span-1 lg:row-span-2">
+    <div className="card-shadow col-span-2 flex min-w-0 items-center gap-4 rounded-2xl border border-line bg-card p-3 lg:col-span-1 lg:row-span-2">
       <div className="w-40 shrink-0 lg:w-48">
         <CategoryPie
           rows={rows}
@@ -153,7 +144,7 @@ function OpenTasksPie({ rows }: { rows: CategoryCount[] }) {
 }
 
 function Stat({ to, icon, label, value, detail }: { to?: string; icon: ReactNode; label: string; value: number; detail?: string }) {
-  const card = "card-shadow group flex min-w-0 flex-col justify-between gap-1 rounded-2xl border border-line bg-surface px-3 py-3 sm:px-4";
+  const card = "card-shadow group flex min-w-0 flex-col justify-between gap-1 rounded-2xl border border-line bg-card px-3 py-3 sm:px-4";
   const content = (
     <>
       <span className="flex items-center gap-1.5 text-xs font-medium text-caption">
@@ -180,7 +171,7 @@ function Swimlane({ category, items, noteCount }: { category: CategoryDef; items
   const more = items.length - shown.length;
 
   return (
-    <div className="card-shadow flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/50">
+    <div className="card-shadow flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/50">
       {/* draggable={false}: links would otherwise start the browser's own
           link drag instead of moving the card. The wash of the category's
           colour is where a background photo can go later. */}

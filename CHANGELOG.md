@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.25.3 - 2026-12-30
+
+- Dashboard: Reset order, Expand all and Pinned Tasks are proper buttons, with a solid background and a light on their edge that follows the mouse. The moving background no longer makes them hard to read
+
+## 0.25.2 - 2026-12-30
+
+- New look for every theme: quieter layers with fine neutral borders, instead of one color on every edge. Color now marks what matters: the page you're on, your categories and the main button
+- The main button runs between two colors, the theme's accent and a second one worked out from it. When it can't be used, it's plain gray
+- Fine glowing fibers drift behind the page, in the theme's two colors. They stop after 20 seconds without input, and always stay still when your device asks for reduced motion
+- Light mode has lighter pages and whiter cards
+- Rows in the Compact list have a hint of their category's color
+- Three new presets: Ember, Midnight and Graphite
+
+## 0.25.1 - 2026-12-30
+
+- Sidebar: lines branch from Categories and Lists to each entry, and on to subcategories. The way to the page you're on is drawn in the accent color. Folding a section now slides
+- The same lines are in the Settings side menu, the category list in Settings, and Subcategories on a category's page
+- The sidebar is slightly wider, so long names still fit
+
 ## 0.25.0 - 2026-12-29
 
 - New checkboxes, switches, segmented controls, sliders, menus and tooltips, based on ReactBits. They work with every theme and stay still when your device asks for reduced motion

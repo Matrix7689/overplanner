@@ -18,6 +18,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { NavLink } from "react-router";
 import type { CategoryDef, SidebarSection } from "../../shared/types";
 import { inboxItems, openCountBySlug, useStore } from "../store/useStore";
+import { Branches } from "../ui/Branches";
 import { Tooltip } from "../ui/Tooltip";
 import { CategoryEditor } from "./CategoryEditor";
 import { CategoryIcon } from "./CategoryIcon";
@@ -56,10 +57,10 @@ export function Sidebar({ open, onClose }: Props) {
         aria-hidden
       />
 
-      {/* The sidebar stays dark brown in both light and dark mode. */}
+      {/* The sidebar stays dark in both light and dark mode. */}
       <aside
-        className={`surface-dark fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-linear-to-b from-brand-900 to-brand-950 shadow-[1px_0_0_0_var(--hairline)] transition-transform md:static md:translate-x-0 ${
-          compact ? "md:w-16" : "md:w-64"
+        className={`surface-dark fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-linear-to-b from-surface to-page shadow-[1px_0_0_0_var(--hairline)] transition-transform md:static md:translate-x-0 ${
+          compact ? "md:w-16" : "md:w-68"
         } ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className={`flex items-center justify-between px-4 pt-5 pb-4 ${compact ? "md:justify-center md:px-0" : ""}`}>
@@ -101,13 +102,15 @@ export function Sidebar({ open, onClose }: Props) {
               <li key={c.slug}>
                 <CategoryLink category={c} count={counts[c.slug]} compact={compact} />
                 {childrenOf(c.slug).length > 0 && (
-                  <ul className={`ml-4 space-y-0.5 ${compact ? "md:ml-0" : ""}`}>
-                    {childrenOf(c.slug).map((child) => (
-                      <li key={child.slug}>
-                        <CategoryLink category={child} count={counts[child.slug]} compact={compact} />
-                      </li>
-                    ))}
-                  </ul>
+                  <Branches trunkX={16} endX={26} lineClassName={compact ? "md:hidden" : ""}>
+                    <ul className={`space-y-0.5 pt-0.5 pl-7 ${compact ? "md:pl-0" : ""}`}>
+                      {childrenOf(c.slug).map((child) => (
+                        <li key={child.slug}>
+                          <CategoryLink category={child} count={counts[child.slug]} compact={compact} />
+                        </li>
+                      ))}
+                    </ul>
+                  </Branches>
                 )}
               </li>
             ))}
@@ -138,7 +141,7 @@ export function Sidebar({ open, onClose }: Props) {
 
 // A foldable group of links. In the icons-only sidebar the heading shrinks to
 // its icon, which still folds and unfolds the section, and a folded section
-// stays folded.
+// stays folded. Lines branch from the heading to each category or list.
 function Section({
   title,
   id,
@@ -158,7 +161,7 @@ function Section({
 }) {
   return (
     <section className={compact ? "md:mt-3 md:border-t md:border-white/10 md:pt-3" : ""}>
-      <h2 className={`mt-6 mb-1.5 ${compact ? "md:mt-0" : ""}`}>
+      <h2 className={`mt-6 ${compact ? "md:mt-0" : ""}`}>
         <Tooltip label={`${folded ? "Show" : "Hide"} ${title.toLowerCase()}`} enabled={compact}>
           <button
             type="button"
@@ -175,7 +178,17 @@ function Section({
           </button>
         </Tooltip>
       </h2>
-      <ul className={`space-y-0.5 ${folded ? "hidden" : ""}`}>{children}</ul>
+      <div
+        inert={folded}
+        className={`grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${folded ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}
+      >
+        {/* The negative margin leaves room for focus outlines. */}
+        <div className="-mx-1 min-h-0 overflow-hidden px-1">
+          <Branches trunkX={22} endX={31} lineClassName={compact ? "md:hidden" : ""}>
+            <ul className={`space-y-0.5 pt-1.5 pb-1 pl-8 ${compact ? "md:pl-0" : ""}`}>{children}</ul>
+          </Branches>
+        </div>
+      </div>
     </section>
   );
 }
@@ -183,8 +196,8 @@ function Section({
 // A plain string, not NavLink's className function: the Tooltip's trigger merges
 // classes as text, which would turn a function into nonsense. NavLink marks the
 // current page with aria-current, so the active look keys off that instead.
-const linkClass = (compact: boolean) =>
-  `flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-body transition-colors hover:bg-white/8 hover:text-title aria-[current=page]:bg-brand-700/80 aria-[current=page]:font-medium aria-[current=page]:text-title aria-[current=page]:shadow-[inset_0_1px_0_0_var(--hairline)] ${
+const linkClass = (compact: boolean, branch = false) =>
+  `flex items-center rounded-xl ${branch ? "gap-2.5 px-2" : "gap-3 px-3"} py-2 text-sm text-body transition-colors hover:bg-white/8 hover:text-title aria-[current=page]:nav-current aria-[current=page]:font-medium aria-[current=page]:text-title ${
     compact ? "md:justify-center md:px-0" : ""
   }`;
 
@@ -219,7 +232,7 @@ function MainLink({
 function CategoryLink({ category, count, compact }: { category: CategoryDef; count?: number; compact: boolean }) {
   return (
     <Tooltip label={category.name} enabled={compact}>
-      <NavLink to={`/category/${category.slug}`} draggable={false} className={linkClass(compact)} aria-label={category.name}>
+      <NavLink to={`/category/${category.slug}`} draggable={false} className={linkClass(compact, true)} aria-label={category.name} data-branch>
         {/* On a tile in the icons-only sidebar. Phones always show the names. */}
         <CategoryIcon category={category} className={compact ? "md:hidden" : ""} />
         {compact && <CategoryIcon category={category} size="md" className="max-md:hidden" />}
@@ -234,7 +247,7 @@ function AddRow({ label, compact, onClick }: { label: string; compact: boolean; 
   return (
     <li>
       <Tooltip label={label} enabled={compact}>
-        <button type="button" onClick={onClick} aria-label={label} className={`${linkClass(compact)} w-full text-caption`}>
+        <button type="button" onClick={onClick} aria-label={label} className={`${linkClass(compact, true)} w-full text-caption`}>
           <Plus className="size-4 shrink-0" />
           <span className={`flex-1 text-left ${compact ? "md:hidden" : ""}`}>{label}</span>
         </button>

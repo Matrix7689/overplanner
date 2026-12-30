@@ -1,13 +1,15 @@
-import { ChevronRight, StickyNote } from "lucide-react";
+import { ChevronRight, ChevronsDownUp, ChevronsUpDown, StickyNote } from "lucide-react";
 import { useId, useMemo } from "react";
 import { Link } from "react-router";
 import { compareNext } from "../../lib/agenda";
 import { isOverdue } from "../../lib/dates";
 import { useStore } from "../../store/useStore";
+import { Button } from "../../ui/Button";
 import { CategoryIcon } from "../CategoryIcon";
 import { ItemList } from "../ItemRow";
 import { SortableCardGrid } from "../SortableCardGrid";
 import { PinnedToggle } from "./PinnedToggle";
+import { ResetOrder } from "./ResetOrder";
 import type { CategoryCard } from "./types";
 
 type Props = {
@@ -22,8 +24,6 @@ type Props = {
 // never moves the other column.
 export function CompactLayout({ cards, onReorder, pinnedOnly, onTogglePinned }: Props) {
   const expanded = useStore((s) => s.settings.ui.dashboardExpanded);
-  const savedOrder = useStore((s) => s.settings.ui.dashboardOrder);
-  const setDashboardOrder = useStore((s) => s.setDashboardOrder);
   const updateSettings = useStore((s) => s.updateSettings);
   const setExpanded = (slugs: string[]) => updateSettings({ ui: { dashboardExpanded: slugs } });
 
@@ -45,24 +45,13 @@ export function CompactLayout({ cards, onReorder, pinnedOnly, onTogglePinned }: 
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
         <h2 className="text-sm font-semibold text-title">Categories</h2>
         <span className="hidden text-xs text-faint sm:inline">Drag rows to reorder</span>
-        <div className="ml-auto flex items-center gap-2 whitespace-nowrap sm:gap-3">
-          {savedOrder.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setDashboardOrder([])}
-              className="rounded text-xs text-caption underline hover:text-title focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              Reset order
-            </button>
-          )}
+        <div className="ml-auto flex items-center gap-2">
+          <ResetOrder />
           {cards.length > 0 && (
-            <button
-              type="button"
-              onClick={toggleAll}
-              className="rounded text-xs text-caption underline hover:text-title focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
+            <Button variant="glass" size="xs" specular onClick={toggleAll}>
+              {allOpen ? <ChevronsDownUp className="size-3.5" aria-hidden /> : <ChevronsUpDown className="size-3.5" aria-hidden />}
               {allOpen ? "Collapse all" : "Expand all"}
-            </button>
+            </Button>
           )}
           <PinnedToggle on={pinnedOnly} onToggle={onTogglePinned} />
         </div>
@@ -91,7 +80,7 @@ function CategoryRow({ card, open, onToggle }: { card: CategoryCard; open: boole
   const overdue = items.filter((it) => it.dueDate !== null && isOverdue(it.dueDate)).length;
 
   return (
-    <div className="card-shadow min-w-0 rounded-xl border border-line bg-surface">
+    <div className="card-shadow min-w-0 rounded-xl border border-line bg-card">
       <h3>
         <button
           type="button"
@@ -99,6 +88,7 @@ function CategoryRow({ card, open, onToggle }: { card: CategoryCard; open: boole
           aria-controls={open ? panelId : undefined}
           onClick={onToggle}
           className="flex h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+          style={{ backgroundImage: `linear-gradient(100deg, ${category.color}1f, transparent 46%)` }}
         >
           <ChevronRight className={`size-4 shrink-0 text-caption transition-transform ${open ? "rotate-90" : ""}`} aria-hidden />
           <CategoryIcon category={category} size="md" />

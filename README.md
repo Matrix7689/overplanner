@@ -155,8 +155,8 @@ Then open [http://localhost:5173](http://localhost:5173).
 
 ## Credits
 
-The checkboxes, switches, segmented controls, sliders, tooltips, menu highlight and
-shiny buttons are adapted from [ReactBits](https://reactbits.dev) by
+The checkboxes, switches, segmented controls, sliders, tooltips, menu highlight,
+shiny buttons, branch lines and fiber background are adapted from [ReactBits](https://reactbits.dev) by
 [David Haz](https://github.com/DavidHDev).
 
 ## License

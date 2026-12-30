@@ -8,6 +8,7 @@ import { NoteCard } from "../components/NoteCard";
 import { PageHeader } from "../components/PageHeader";
 import { QuickAdd } from "../components/QuickAdd";
 import { inCategories, useStore, withDescendants } from "../store/useStore";
+import { Branches } from "../ui/Branches";
 import { NotFoundPage } from "./NotFoundPage";
 
 export function CategoryPage() {
@@ -86,19 +87,23 @@ export function CategoryPage() {
 
       {subcategories.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-2 text-sm font-semibold text-title">Subcategories</h2>
-          <div className="flex flex-wrap gap-2">
-            {subcategories.map((c) => (
-              <Link
-                key={c.slug}
-                to={`/category/${c.slug}`}
-                className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm hover:bg-soft"
-              >
-                <CategoryIcon category={c} />
-                {c.name}
-              </Link>
-            ))}
-          </div>
+          <h2 className="text-sm font-semibold text-title">Subcategories</h2>
+          <Branches trunkX={8} endX={24}>
+            <ul className="space-y-1.5 pt-2 pl-7">
+              {subcategories.map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    to={`/category/${c.slug}`}
+                    data-branch
+                    className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm hover:bg-soft"
+                  >
+                    <CategoryIcon category={c} />
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Branches>
         </section>
       )}
 
@@ -111,14 +116,14 @@ export function CategoryPage() {
       </section>
 
       {open.length === 0 ? (
-        <section className="card-shadow rounded-2xl border border-line bg-surface px-4">
+        <section className="card-shadow rounded-2xl border border-line bg-card px-4">
           <p className="py-6 text-center text-sm text-faint">No open tasks here.</p>
         </section>
       ) : (
         <PinnedGroups
           items={open}
           render={(group) => (
-            <section className="card-shadow rounded-2xl border border-line bg-surface px-4">
+            <section className="card-shadow rounded-2xl border border-line bg-card px-4">
               <ItemList items={group} hideCategory={category.slug} compact={isList} />
             </section>
           )}
@@ -130,7 +135,7 @@ export function CategoryPage() {
           <summary className="cursor-pointer text-sm text-caption select-none hover:text-title">
             Done ({done.length})
           </summary>
-          <div className="mt-2 card-shadow rounded-2xl border border-line bg-surface px-4">
+          <div className="mt-2 card-shadow rounded-2xl border border-line bg-card px-4">
             <ItemList items={done} hideCategory={category.slug} compact={isList} />
           </div>
         </details>

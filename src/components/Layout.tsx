@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router";
 import { useThemeSync } from "../lib/theme";
 import { useStore } from "../store/useStore";
+import { Backdrop } from "../ui/Backdrop";
 import { Button } from "../ui/Button";
 import { ConfirmHost } from "../ui/Confirm";
+import { useMediaQuery } from "../ui/reactbits/environment";
 import { TooltipProvider } from "../ui/Tooltip";
 import { BackupStatus } from "./BackupStatus";
 import { ItemEditor } from "./ItemEditor";
@@ -18,6 +20,9 @@ export function Layout() {
   const [navOpen, setNavOpen] = useState(false);
   const { pathname } = useLocation();
   useThemeSync();
+  const theme = useStore((s) => s.settings.ui.theme);
+  const systemDark = useMediaQuery("(prefers-color-scheme: dark)");
+  const dark = theme === "system" ? systemDark : theme === "dark";
 
   // Close the mobile drawer whenever the route changes.
   useEffect(() => setNavOpen(false), [pathname]);
@@ -42,7 +47,8 @@ export function Layout() {
     <div className="flex h-dvh overflow-hidden">
       <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative isolate flex min-w-0 flex-1 flex-col">
+        <Backdrop dark={dark} />
         {/* Top navigation bar on every page: search everything, the layout picker (Dashboard only), and backup status. */}
         <header className="relative z-20 flex items-center gap-3 border-b border-line/70 bg-(--glass-bg) px-4 py-2.5 backdrop-blur-xl md:px-8">
           <button

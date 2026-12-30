@@ -12,6 +12,7 @@ import { DASHBOARD_LAYOUTS } from "../lib/dashboardLayouts";
 import { formatDateTime } from "../lib/dates";
 import { FONTS } from "../lib/fonts";
 import { useStore } from "../store/useStore";
+import { Branches } from "../ui/Branches";
 import { Button } from "../ui/Button";
 import { confirmDialog } from "../ui/Confirm";
 import { Segmented } from "../ui/Segmented";
@@ -156,7 +157,7 @@ function SettingsNav() {
   useEffect(() => {
     const chip = navRef.current?.querySelector<HTMLElement>('[aria-current="true"]');
     const nav = navRef.current;
-    if (chip && nav && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: chip.offsetLeft - 16, behavior: "smooth" });
+    if (chip && nav && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: chip.offsetLeft, behavior: "smooth" });
   }, [active]);
 
   const go = (id: string) => {
@@ -171,23 +172,28 @@ function SettingsNav() {
     <nav
       ref={navRef}
       aria-label="Settings sections"
-      className="sticky top-0 z-10 -mx-4 mb-4 flex gap-1 overflow-x-auto bg-page/90 px-4 py-2 backdrop-blur-md md:-mx-8 md:px-8 lg:top-6 lg:mx-0 lg:mb-0 lg:flex-col lg:overflow-visible lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
+      className="sticky top-0 z-10 -mx-4 mb-4 overflow-x-auto bg-page/90 px-4 py-2 backdrop-blur-md md:-mx-8 md:px-8 lg:top-6 lg:mx-0 lg:mb-0 lg:overflow-visible lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
     >
-      {SECTIONS.map(({ title, label, icon: Icon }) => {
-        const id = sectionId(title);
-        return (
-          <button
-            key={id}
-            type="button"
-            aria-current={active === id ? "true" : undefined}
-            onClick={() => go(id)}
-            className="flex shrink-0 items-center gap-2 rounded-xl px-3 py-1.5 text-left text-sm whitespace-nowrap text-caption transition-colors hover:bg-soft hover:text-title focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[current=true]:bg-surface aria-[current=true]:font-medium aria-[current=true]:text-title aria-[current=true]:shadow-(--card-shadow)"
-          >
-            <Icon className="size-4 shrink-0" />
-            {label ?? title}
-          </button>
-        );
-      })}
+      <Branches trunkX={8} endX={18} lineClassName="max-lg:hidden">
+        <div className="flex w-max gap-1 lg:w-auto lg:flex-col lg:pl-5">
+          {SECTIONS.map(({ title, label, icon: Icon }) => {
+            const id = sectionId(title);
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-current={active === id ? "true" : undefined}
+                data-branch
+                onClick={() => go(id)}
+                className="flex shrink-0 items-center gap-2 rounded-xl px-3 py-1.5 text-left text-sm whitespace-nowrap text-caption transition-colors hover:bg-soft hover:text-title focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[current=true]:bg-surface aria-[current=true]:font-medium aria-[current=true]:text-title aria-[current=true]:shadow-(--card-shadow)"
+              >
+                <Icon className="size-4 shrink-0" />
+                {label ?? title}
+              </button>
+            );
+          })}
+        </div>
+      </Branches>
     </nav>
   );
 }
@@ -248,6 +254,51 @@ function CategoriesSection() {
     if (ok) await deleteCategory(c.slug);
   };
 
+  const row = (c: CategoryDef) => {
+    const hasChildren = categories.some((other) => other.parent === c.slug);
+    return (
+      <div className="flex items-start gap-3">
+        <span className="shrink-0" {...(c.parent ? { "data-branch": true } : { "data-branch-root": true })}>
+          <CategoryIcon category={c} size="md" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-sm font-medium text-title">{c.name}</span>
+            <span className="font-mono text-[11px] text-faint">{c.slug}</span>
+            {(c.parent || c.kind === "list") && (
+              <span className="rounded bg-soft px-1.5 py-0.5 text-[10px] text-caption">{c.parent ? "Subcategory" : "List"}</span>
+            )}
+            {!c.showOnDashboard && <span className="rounded bg-soft px-1.5 py-0.5 text-[10px] text-caption">Not on Dashboard</span>}
+            {!c.suggest && <span className="rounded bg-soft px-1.5 py-0.5 text-[10px] text-caption">Manual only</span>}
+          </p>
+          {c.description && <p className="mt-0.5 line-clamp-2 text-xs text-caption">{c.description}</p>}
+          {c.keywords.length > 0 && <p className="mt-0.5 truncate text-xs text-faint">{c.keywords.join(", ")}</p>}
+        </div>
+        <div className="flex shrink-0 gap-1.5">
+          <button
+            type="button"
+            aria-label={`Edit ${c.name}`}
+            title="Edit"
+            onClick={() => setEditing(c.slug)}
+            className="rounded-lg bg-soft p-2 text-body transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:brightness-125"
+          >
+            <Pencil className="size-4" />
+          </button>
+          <button
+            type="button"
+            aria-label={`Delete ${c.name}`}
+            title={hasChildren ? "Delete or move its subcategories first" : "Delete"}
+            disabled={hasChildren}
+            onClick={() => void remove(c)}
+            className="rounded-lg bg-danger-soft p-2 text-danger transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45 dark:hover:brightness-125"
+          >
+            <Trash2 className="size-4" />
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <Section title="Categories" description="Saved in data/categories.json. Deleting a category never deletes its items.">
       <div className="mb-4 flex justify-end">
@@ -259,46 +310,24 @@ function CategoriesSection() {
       <ul className="divide-y divide-line">
         {categories
           .filter((c) => c.parent === null)
-          .flatMap((top) => [top, ...categories.filter((c) => c.parent === top.slug)])
-          .map((c) => {
-            const hasChildren = categories.some((other) => other.parent === c.slug);
+          .map((top) => {
+            const children = categories.filter((c) => c.parent === top.slug);
             return (
-              <li key={c.slug} className={`flex items-start gap-3 py-3 first:pt-0 last:pb-0 ${c.parent ? "pl-5 sm:pl-7" : ""}`}>
-                <CategoryIcon category={c} size="md" />
-                <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-sm font-medium text-title">{c.name}</span>
-                    <span className="font-mono text-[11px] text-faint">{c.slug}</span>
-                    {(c.parent || c.kind === "list") && (
-                      <span className="rounded bg-soft px-1.5 py-0.5 text-[10px] text-caption">{c.parent ? "Subcategory" : "List"}</span>
-                    )}
-                    {!c.showOnDashboard && <span className="rounded bg-soft px-1.5 py-0.5 text-[10px] text-caption">Not on Dashboard</span>}
-                    {!c.suggest && <span className="rounded bg-soft px-1.5 py-0.5 text-[10px] text-caption">Manual only</span>}
-                  </p>
-                  {c.description && <p className="mt-0.5 line-clamp-2 text-xs text-caption">{c.description}</p>}
-                  {c.keywords.length > 0 && <p className="mt-0.5 truncate text-xs text-faint">{c.keywords.join(", ")}</p>}
-                </div>
-                <div className="flex shrink-0 gap-1.5">
-                  <button
-                    type="button"
-                    aria-label={`Edit ${c.name}`}
-                    title="Edit"
-                    onClick={() => setEditing(c.slug)}
-                    className="rounded-lg bg-soft p-2 text-body transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:brightness-125"
-                  >
-                    <Pencil className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Delete ${c.name}`}
-                    title={hasChildren ? "Delete or move its subcategories first" : "Delete"}
-                    disabled={hasChildren}
-                    onClick={() => void remove(c)}
-                    className="rounded-lg bg-danger-soft p-2 text-danger transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45 dark:hover:brightness-125"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </div>
+              <li key={top.slug} className="py-3 first:pt-0 last:pb-0">
+                {children.length === 0 ? (
+                  row(top)
+                ) : (
+                  <Branches trunkX={14} endX={34}>
+                    {row(top)}
+                    <ul className="pl-9">
+                      {children.map((c) => (
+                        <li key={c.slug} className="mt-3 border-t border-line pt-3">
+                          {row(c)}
+                        </li>
+                      ))}
+                    </ul>
+                  </Branches>
+                )}
               </li>
             );
           })}
@@ -481,7 +510,7 @@ function Section({ title, description, children }: { title: string; description?
   return (
     <section
       id={id}
-      className="card-shadow scroll-mt-16 rounded-2xl border border-line bg-surface p-5 target:ring-2 target:ring-accent lg:scroll-mt-6"
+      className="card-shadow scroll-mt-16 rounded-2xl border border-line bg-card p-5 target:ring-2 target:ring-accent lg:scroll-mt-6"
     >
       <h2 className="text-base font-semibold text-title">{title}</h2>
       {description && <p className="mt-0.5 text-xs text-caption">{description}</p>}

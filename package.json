@@ -1,7 +1,7 @@
 {
   "name": "overplanner",
   "private": true,
-  "version": "0.25.0",
+  "version": "0.25.3",
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
@@ -53,5 +53,8 @@
     "tailwindcss": "^4.1.8",
     "typescript": "~5.8.3",
     "vite": "^6.3.5"
+  },
+  "registries": {
+    "@react-bits": "https://reactbits.dev/r/{name}.json"
   }
 }

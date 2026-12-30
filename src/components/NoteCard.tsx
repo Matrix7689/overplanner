@@ -30,7 +30,7 @@ export function NoteCard({ note }: { note: Note }) {
       tabIndex={0}
       onClick={() => openEditor(note.id)}
       onKeyDown={(e) => e.key === "Enter" && openEditor(note.id)}
-      className={`group card-shadow mb-4 cursor-pointer break-inside-avoid rounded-2xl border border-line bg-surface p-4 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/50 ${
+      className={`group card-shadow mb-4 cursor-pointer break-inside-avoid rounded-2xl border border-line bg-card p-4 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/50 ${
         archived ? "opacity-60" : ""
       }`}
     >

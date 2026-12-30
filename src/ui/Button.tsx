@@ -5,19 +5,24 @@ import { useMediaQuery } from "./reactbits/environment";
 // Decoration only, so a failed download leaves the button as it is.
 const SpecularLayer = lazy<ComponentType>(() => import("./reactbits/SpecularLayer").catch(() => ({ default: () => null })));
 
-// Tailus's 3D solid button: a soft top-to-bottom gradient, an inset highlight
-// and a one-pixel edge, on the palette's action colours.
+// The solid button is a view's one main action: a gradient between the palette's
+// two accents, with a lit top edge and a soft glow. The rest stay neutral. When
+// disabled it drops its colour, rather than showing a murky version of it.
 export const button = tv({
-  base: "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl font-medium whitespace-nowrap transition-[filter,background-color,color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45",
+  base: "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl font-medium whitespace-nowrap transition-[filter,background-color,color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] disabled:pointer-events-none",
   variants: {
     variant: {
       solid:
-        "bg-linear-to-b from-(--action-from) to-(--action-to) text-on-action [box-shadow:rgb(255_255_255/0.22)_0_1px_0_0_inset,var(--action-border)_0_0_0_1px,0_6px_14px_-8px_rgb(0_0_0/0.5)] hover:brightness-110",
-      outlined: "border border-line bg-surface text-title card-shadow hover:bg-soft",
-      soft: "bg-soft text-title hover:brightness-95 dark:hover:brightness-110",
-      ghost: "text-body hover:bg-soft hover:text-title",
+        "bg-linear-to-br from-(--action-from) to-(--action-to) font-semibold text-on-action [box-shadow:rgb(255_255_255/0.35)_0_1px_0_0_inset,var(--action-border)_0_0_0_1px,0_8px_20px_-8px_color-mix(in_srgb,var(--action-to)_65%,transparent)] hover:brightness-110 disabled:bg-soft disabled:bg-none disabled:text-faint disabled:[box-shadow:inset_0_0_0_1px_var(--ui-border-color)]",
+      outlined: "border border-line bg-surface text-title card-shadow hover:border-accent/50 hover:bg-soft disabled:opacity-45",
+      // For a small control that sits straight on the page, so its background is
+      // solid. The ring is a shadow, not a border, for `specular` to line up.
+      glass:
+        "bg-surface text-title [--specular-line:var(--accent-color)] [--specular-rim:color-mix(in_srgb,var(--title-text-color)_22%,var(--ui-bg))] [box-shadow:inset_0_0_0_1px_var(--ui-border-color),var(--card-shadow)] hover:bg-[color-mix(in_srgb,var(--accent-color)_12%,var(--ui-bg))] disabled:opacity-45",
+      soft: "bg-soft text-title hover:brightness-95 dark:hover:brightness-110 disabled:opacity-45",
+      ghost: "text-body hover:bg-soft hover:text-title disabled:opacity-45",
       danger:
-        "bg-danger text-page [box-shadow:rgb(255_255_255/0.18)_0_1px_0_0_inset] hover:brightness-110",
+        "bg-danger text-page [box-shadow:rgb(255_255_255/0.18)_0_1px_0_0_inset] hover:brightness-110 disabled:opacity-45",
     },
     size: {
       xs: "h-7 px-2.5 text-xs",
@@ -33,8 +38,8 @@ export const button = tv({
 
 type Props = ComponentProps<"button"> &
   VariantProps<typeof button> & {
-    // Light that follows the mouse around the edge. For a page's or dialog's one
-    // main action: each uses a WebGL canvas, so never in repeated rows.
+    // Light that follows the mouse around the edge, for solid and glass. Each
+    // uses a WebGL canvas, so only for a few on a page, never in repeated rows.
     specular?: boolean;
   };
 
@@ -42,7 +47,8 @@ export function Button({ variant, size, icon, className, type = "button", specul
   return (
     <button type={type} className={button({ variant, size, icon, className: specular ? ["relative", className] : className })} {...props}>
       {children}
-      {specular && <Specular />}
+      {/* The key: a new variant has its own light colours, read when it loads. */}
+      {specular && !props.disabled && <Specular key={variant} />}
     </button>
   );
 }

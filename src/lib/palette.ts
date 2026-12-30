@@ -12,7 +12,7 @@ export const DEFAULT_PALETTE: Palette = {
 };
 
 // Ready-made themes. Mocha is the default, so choosing it clears the saved
-// palette. The four colour designs were given as roles or as a plain dark to
+// palette. The first four colour designs were given as roles or as a plain dark to
 // light list, so each was fitted to the six slots below: a role with no slot
 // of its own (Orange's Secondary, say) isn't a separate colour here, and where
 // a design had too few dark shades, the missing one is a nearby blend. Each is
@@ -39,6 +39,21 @@ export const PRESETS: { id: string; name: string; palette: Palette }[] = [
     name: "Forest",
     palette: { darkest: "#051f20", dark: "#0b2b26", mid: "#235347", accent: "#8eb69b", light: "#daf1de", neutral: "#163832" },
   },
+  {
+    id: "ember",
+    name: "Ember",
+    palette: { darkest: "#0f0d0f", dark: "#1f1b20", mid: "#b0420a", accent: "#ff8a3d", light: "#f3e7df", neutral: "#5f5560" },
+  },
+  {
+    id: "midnight",
+    name: "Midnight",
+    palette: { darkest: "#0b0b14", dark: "#1a1a2e", mid: "#4f46c9", accent: "#8b85ff", light: "#dcdcf5", neutral: "#55556e" },
+  },
+  {
+    id: "graphite",
+    name: "Graphite",
+    palette: { darkest: "#0a0a0b", dark: "#1c1c1f", mid: "#3f3f46", accent: "#d4d4d8", light: "#e4e4e7", neutral: "#52525b" },
+  },
 ];
 
 // The preset whose six colours match, if any; otherwise the palette is custom.
@@ -50,11 +65,11 @@ export function presetFor(palette: Palette) {
 // not its job, and most colours swap jobs between the two modes. The sidebar
 // is dark in both: it runs from Dark to Darkest.
 export const PALETTE_SLOTS: { key: PaletteKey; label: string; light: string; dark: string }[] = [
-  { key: "darkest", label: "Darkest", light: "Headings and titles", dark: "Page background" },
-  { key: "dark", label: "Dark", light: "Body text, button edges", dark: "Card background" },
-  { key: "mid", label: "Mid", light: "Links and buttons", dark: "Card borders" },
+  { key: "darkest", label: "Darkest", light: "Headings, borders", dark: "Page background" },
+  { key: "dark", label: "Dark", light: "Body text", dark: "Card background" },
+  { key: "mid", label: "Mid", light: "Links and buttons", dark: "Not used" },
   { key: "accent", label: "Accent", light: "Icons and highlights", dark: "Buttons, checkboxes, sliders" },
-  { key: "light", label: "Light", light: "Borders, page and card backgrounds", dark: "Text, links and buttons" },
+  { key: "light", label: "Light", light: "Page and card backgrounds", dark: "Text, links and borders" },
   { key: "neutral", label: "Neutral", light: "Secondary text", dark: "Not used" },
 ];
 
@@ -79,6 +94,19 @@ function mix(a: string, b: string, amount: number): string {
   return `#${parts.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
+// Buttons, the glow and the background run from the accent to a second colour
+// a short way round the colour wheel: warm accents towards red and pink, the
+// rest towards blue and violet. Either way it avoids murky yellow-greens.
+function glowShift(accent: string): number {
+  const [r, g, b] = toRgb(accent);
+  const max = Math.max(r, g, b);
+  const range = max - Math.min(r, g, b);
+  if (range === 0) return 0;
+  const sector = max === r ? (g - b) / range : max === g ? 2 + (b - r) / range : 4 + (r - g) / range;
+  const hue = (sector * 60 + 360) % 360;
+  return hue < 75 || hue >= 330 ? -42 : 45;
+}
+
 // Every CSS variable a palette sets. The mixes match the defaults in index.css.
 export function paletteVars(p: Palette): Record<string, string> {
   return {
@@ -94,10 +122,10 @@ export function paletteVars(p: Palette): Record<string, string> {
     "--color-brand-900": p.dark,
     "--color-brand-950": p.darkest,
     "--color-brand-neutral": p.neutral,
-    "--brand-soft-dark": mix(p.dark, p.mid, 0.75),
-    "--brand-caption-dark": mix(p.light, p.dark, 0.88),
-    "--brand-faint-dark": mix(p.light, p.dark, 0.82),
+    "--brand-caption-dark": mix(mix(p.light, "#ffffff", 0.45), p.darkest, 0.78),
+    "--brand-faint-dark": mix(mix(p.light, "#ffffff", 0.45), p.darkest, 0.73),
     "--brand-faint-light": mix(p.neutral, p.mid, 0.7),
+    "--glow-shift": String(glowShift(p.accent)),
   };
 }
 

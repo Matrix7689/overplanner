@@ -54,7 +54,7 @@ export function ResultsPage() {
         <Stat label="Completed all time" value={stats.total} />
       </div>
 
-      <section className="mb-8 card-shadow rounded-2xl border border-line bg-surface p-4">
+      <section className="mb-8 card-shadow rounded-2xl border border-line bg-card p-4">
         <h2 className="mb-4 text-sm font-semibold text-title">Last {DAYS} days</h2>
         <div className="flex h-32 gap-1.5">
           {stats.days.map((d) => (
@@ -71,7 +71,7 @@ export function ResultsPage() {
         </div>
       </section>
 
-      <section className="card-shadow rounded-2xl border border-line bg-surface p-4">
+      <section className="card-shadow rounded-2xl border border-line bg-card p-4">
         <h2 className="mb-4 text-sm font-semibold text-title">Completed tasks by category</h2>
         {stats.byCategory.length === 0 ? (
           <p className="text-sm text-faint">Nothing completed yet.</p>
@@ -142,7 +142,7 @@ function CategoryCharts({ rows }: { rows: CategoryCount[] }) {
 
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className="card-shadow rounded-2xl border border-line bg-surface p-4">
+    <div className="card-shadow rounded-2xl border border-line bg-card p-4">
       <p className="text-xs text-caption">{label}</p>
       <p className="mt-1 text-2xl font-bold tracking-tight text-title">{value}</p>
     </div>
