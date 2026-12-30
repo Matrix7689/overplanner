@@ -5,6 +5,7 @@ import type { CategoryDef, Task } from "../../../shared/types";
 import { comparePinnedNewest, groupByDue, splitUndated } from "../../lib/agenda";
 import { todayISO } from "../../lib/dates";
 import { inCategories, withDescendants } from "../../store/useStore";
+import { CategoryIcon } from "../CategoryIcon";
 import { ItemList } from "../ItemRow";
 
 const RECENT_LIMIT = 10;
@@ -37,14 +38,14 @@ export function AgendaLayout({ tasks, categories, orderedCategories }: Props) {
         key: c.slug,
         name: c.name,
         to: `/category/${c.slug}`,
-        marker: <span className="cat-dot size-2 rounded-full" style={{ backgroundColor: c.color }} />,
+        marker: <CategoryIcon category={c} />,
         tasks: inCategories(due.undated, withDescendants(categories, c.slug)).sort(comparePinnedNewest),
       })),
       {
         key: INBOX,
         name: "Inbox",
         to: "/inbox",
-        marker: <Inbox className="size-3.5 text-caption" />,
+        marker: <Inbox className="size-4 text-caption" />,
         tasks: due.undated.filter((t) => t.categories.length === 0).sort(comparePinnedNewest),
       },
     ],

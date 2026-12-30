@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { isTask, type CategoryDef, type Item } from "../../../shared/types";
 import { inboxItems, useStore } from "../../store/useStore";
+import { CategoryIcon } from "../CategoryIcon";
 import { CategoryPie, percent, type CategoryCount } from "../CategoryPie";
 import { ItemList } from "../ItemRow";
 import { PageHeader } from "../PageHeader";
@@ -189,7 +190,7 @@ function Swimlane({ category, items, noteCount }: { category: CategoryDef; items
         className="flex items-center gap-2.5 px-4 py-3.5"
         style={{ backgroundImage: `linear-gradient(115deg, ${category.color}24, transparent 72%)` }}
       >
-        <span className="cat-dot size-2.5 shrink-0 rounded-full" style={{ backgroundColor: category.color }} aria-hidden />
+        <CategoryIcon category={category} size="md" />
         <span className="flex-1 truncate text-sm font-semibold text-title">{category.name}</span>
         {items.length > 0 && (
           <span className="rounded-full bg-soft px-2 py-0.5 text-[11px] font-semibold text-body tabular-nums">{items.length}</span>

@@ -1,6 +1,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { isIconName, suggestIcon } from "../../shared/categoryIcons";
 import type { CategoryDef } from "../../shared/types";
 import { normalizeHex } from "../lib/palette";
 import { useStore } from "../store/useStore";
@@ -9,6 +10,8 @@ import { Checkbox } from "../ui/Checkbox";
 import { confirmDialog } from "../ui/Confirm";
 import { Segmented } from "../ui/Segmented";
 import { Select } from "../ui/Select";
+import { CategoryIcon, categoryOption } from "./CategoryIcon";
+import { IconPicker } from "./LazyIconPicker";
 
 const splitKeywords = (text: string) => [...new Set(text.split(",").map((k) => k.trim()).filter(Boolean))];
 
@@ -32,6 +35,7 @@ export function CategoryEditor({
     name: "",
     description: "",
     color: "#a88462",
+    icon: null,
     kind: newKind,
     parent: null,
     keywords: [],
@@ -42,6 +46,10 @@ export function CategoryEditor({
   const [name, setName] = useState(start.name);
   const [description, setDescription] = useState(start.description);
   const [color, setColor] = useState(start.color);
+  // Null while a new category's icon follows the suggestion.
+  const [picked, setPicked] = useState<string | null>(start.icon);
+  const [pickingIcon, setPickingIcon] = useState(false);
+  const changeIcon = useRef<HTMLButtonElement>(null);
   const [kind, setKind] = useState(start.kind);
   const [parent, setParent] = useState(start.parent ?? "");
   const [keywords, setKeywords] = useState(start.keywords.join(", "));
@@ -54,10 +62,20 @@ export function CategoryEditor({
   const parents = categories.filter((c) => c.parent === null && c.slug !== category?.slug);
   const hex = normalizeHex(color);
 
+  const iconKind = parents.find((c) => c.slug === parent)?.kind ?? kind;
+  const suggested = suggestIcon({ slug: category?.slug, name, kind: iconKind, keywords: splitKeywords(keywords) });
+  const icon = picked ?? suggested;
+  const closeIcons = () => {
+    setPickingIcon(false);
+    changeIcon.current?.focus();
+  };
+
   const patch = {
     name: name.trim(),
     description: description.trim(),
     color: hex ?? start.color,
+    // Left out when unchanged: an icon this version doesn't know would be refused.
+    ...(icon !== start.icon && isIconName(icon) ? { icon } : {}),
     kind,
     parent: parent || null,
     keywords: splitKeywords(keywords),
@@ -68,6 +86,7 @@ export function CategoryEditor({
     patch.name !== start.name ||
     patch.description !== start.description.trim() ||
     (hex ?? "") !== start.color.toLowerCase() ||
+    picked !== start.icon ||
     (!patch.parent && kind !== start.kind) ||
     patch.parent !== start.parent ||
     patch.keywords.join("\n") !== start.keywords.join("\n") ||
@@ -99,6 +118,11 @@ export function CategoryEditor({
         <Dialog.Overlay className="data-[state=open]:animate-overlay-show fixed inset-0 z-50 bg-(--overlay-bg) backdrop-blur-sm" />
         <Dialog.Content
           aria-describedby={undefined}
+          onEscapeKeyDown={(e) => {
+            if (!pickingIcon) return;
+            e.preventDefault(); // Escape closes the icons first, then the dialog
+            closeIcons();
+          }}
           className="pop-shadow data-[state=open]:animate-content-show fixed inset-0 z-50 flex flex-col bg-surface md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[90vh] md:w-[calc(100vw-3rem)] md:max-w-xl md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border md:border-line"
         >
           <form onSubmit={(e) => void save(e)} className="flex min-h-0 flex-1 flex-col">
@@ -131,30 +155,63 @@ export function CategoryEditor({
                 <textarea value={description} rows={3} onChange={(e) => setDescription(e.target.value)} className={`${input} resize-y`} />
               </Field>
 
-              <Field label="Color">
-                <div className="flex items-center gap-3">
-                  <input
-                    type="color"
-                    aria-label="Color picker"
-                    value={hex ?? start.color}
-                    onChange={(e) => setColor(e.target.value)}
-                    className="size-9 shrink-0 cursor-pointer rounded-lg border border-line bg-transparent p-0.5 [&::-webkit-color-swatch]:rounded-md [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
-                  />
-                  <input
-                    aria-label="Color HEX code"
-                    aria-invalid={!hex}
-                    value={color}
-                    maxLength={7}
-                    spellCheck={false}
-                    autoComplete="off"
-                    onChange={(e) => setColor(e.target.value)}
-                    onBlur={() => hex && setColor(hex)}
-                    className={`w-28 rounded-lg border bg-transparent px-2.5 py-1.5 font-mono text-sm text-title uppercase outline-none ${
-                      hex ? "border-line focus:border-accent" : "border-danger"
-                    }`}
-                  />
-                </div>
-              </Field>
+              <div className="flex flex-wrap gap-x-10 gap-y-4">
+                <Field label="Color">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      aria-label="Color picker"
+                      value={hex ?? start.color}
+                      onChange={(e) => setColor(e.target.value)}
+                      className="size-9 shrink-0 cursor-pointer rounded-lg border border-line bg-transparent p-0.5 [&::-webkit-color-swatch]:rounded-md [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+                    />
+                    <input
+                      aria-label="Color HEX code"
+                      aria-invalid={!hex}
+                      value={color}
+                      maxLength={7}
+                      spellCheck={false}
+                      autoComplete="off"
+                      onChange={(e) => setColor(e.target.value)}
+                      onBlur={() => hex && setColor(hex)}
+                      className={`w-28 rounded-lg border bg-transparent px-2.5 py-1.5 font-mono text-sm text-title uppercase outline-none ${
+                        hex ? "border-line focus:border-accent" : "border-danger"
+                      }`}
+                    />
+                  </div>
+                </Field>
+
+                <Field label="Icon">
+                  <div className="flex h-9 items-center gap-3">
+                    <CategoryIcon category={{ icon, color: hex ?? start.color, kind: iconKind }} size="lg" />
+                    <Button
+                      ref={changeIcon}
+                      variant="outlined"
+                      size="sm"
+                      aria-label={pickingIcon ? "Close icons" : "Change icon"}
+                      aria-expanded={pickingIcon}
+                      onClick={() => setPickingIcon((open) => !open)}
+                    >
+                      {pickingIcon ? "Close" : "Change"}
+                    </Button>
+                  </div>
+                </Field>
+              </div>
+
+              {pickingIcon && (
+                <IconPicker
+                  value={icon}
+                  suggested={suggested}
+                  onPick={(name) => {
+                    setPicked(name);
+                    closeIcons();
+                  }}
+                  onUseSuggested={() => {
+                    setPicked(category ? suggested : null);
+                    closeIcons();
+                  }}
+                />
+              )}
 
               <Field label="Parent" hint={hasChildren ? "It has subcategories, so it stays top level." : undefined}>
                 {hasChildren ? (
@@ -164,7 +221,7 @@ export function CategoryEditor({
                     label="Parent"
                     value={parent}
                     onChange={setParent}
-                    options={[{ value: "", label: "None (top level)" }, ...parents.map((c) => ({ value: c.slug, label: c.name, color: c.color }))]}
+                    options={[{ value: "", label: "None (top level)" }, ...parents.map(categoryOption)]}
                   />
                 )}
               </Field>

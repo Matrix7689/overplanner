@@ -14,6 +14,11 @@ const PURGE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 async function main() {
   const categories = new CategoryRepo(config.dataDir, config.seedCategoriesFile);
   await categories.load();
+  // Icons are only decoration, so a failure here never stops the server.
+  await categories
+    .fillBlankIcons()
+    .then((done) => done && console.log(`Gave ${done.filled} categor${done.filled === 1 ? "y" : "ies"} an icon. The file as it was: ${done.copy}`))
+    .catch((err) => console.error("Filling blank category icons failed:", err));
 
   const items = new ItemRepo(config.dataDir, categories);
   await items.load();

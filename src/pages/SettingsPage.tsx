@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import type { CategoryDef, ClassifyResult, Theme } from "../../shared/types";
 import { useLocation, useNavigate } from "react-router";
 import { CategoryEditor } from "../components/CategoryEditor";
+import { CategoryIcon } from "../components/CategoryIcon";
 import { PageHeader } from "../components/PageHeader";
 import { PaletteEditor } from "../components/PaletteEditor";
 import { api } from "../lib/api";
@@ -263,7 +264,7 @@ function CategoriesSection() {
             const hasChildren = categories.some((other) => other.parent === c.slug);
             return (
               <li key={c.slug} className={`flex items-start gap-3 py-3 first:pt-0 last:pb-0 ${c.parent ? "pl-5 sm:pl-7" : ""}`}>
-                <span className="cat-dot mt-1.5 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: c.color }} aria-hidden />
+                <CategoryIcon category={c} size="md" />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="text-sm font-medium text-title">{c.name}</span>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import type { Item, ItemQuery } from "../../shared/types";
+import { categoryOption } from "../components/CategoryIcon";
 import { ItemList } from "../components/ItemRow";
 import { PageHeader } from "../components/PageHeader";
 import { api } from "../lib/api";
@@ -105,7 +106,7 @@ export function SearchPage() {
           onChange={(v) => update("category", v)}
           options={[
             { value: "", label: "All categories" },
-            ...categories.map((c) => ({ value: c.slug, label: c.name, color: c.color, indent: c.parent !== null })),
+            ...categories.map(categoryOption),
           ]}
         />
         <Select

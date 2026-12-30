@@ -17,7 +17,7 @@ export const config = {
   dataDir: path.resolve(process.env.DATA_DIR ?? path.join(root, "data")),
   // Copied to DATA_DIR on first run. After that, DATA_DIR holds your own set.
   seedCategoriesFile: path.join(root, "defaults", "categories.json"),
-  distDir: path.join(root, "dist"),
+  distDir: path.resolve(process.env.DIST_DIR ?? path.join(root, "dist")),
 
   jev: {
     apiKey: process.env.JEV_API_KEY || undefined,

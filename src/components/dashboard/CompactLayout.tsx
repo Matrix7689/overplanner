@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { compareNext } from "../../lib/agenda";
 import { isOverdue } from "../../lib/dates";
 import { useStore } from "../../store/useStore";
+import { CategoryIcon } from "../CategoryIcon";
 import { ItemList } from "../ItemRow";
 import { SortableCardGrid } from "../SortableCardGrid";
 import { PinnedToggle } from "./PinnedToggle";
@@ -100,7 +101,7 @@ function CategoryRow({ card, open, onToggle }: { card: CategoryCard; open: boole
           className="flex h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
         >
           <ChevronRight className={`size-4 shrink-0 text-caption transition-transform ${open ? "rotate-90" : ""}`} aria-hidden />
-          <span className="cat-dot size-2.5 shrink-0 rounded-full" style={{ backgroundColor: category.color }} aria-hidden />
+          <CategoryIcon category={category} size="md" />
           <span className="min-w-0 truncate font-semibold text-title">{category.name}</span>
           <span className="min-w-0 flex-1 truncate text-xs text-caption">{items[0]?.title ?? "Nothing open"}</span>
           {overdue > 0 && <span className="shrink-0 text-xs font-medium text-danger tabular-nums">{overdue} overdue</span>}

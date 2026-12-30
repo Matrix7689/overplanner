@@ -1,11 +1,13 @@
 import * as RadixSelect from "@radix-ui/react-select";
 import { Check, ChevronDown, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { tv } from "tailwind-variants";
 
 // Radix doesn't allow an item with an empty value, so "" maps to this inside.
 const EMPTY = "__empty__";
 
-export type SelectOption = { value: string; label: string; color?: string; icon?: LucideIcon; indent?: boolean };
+// `marker` is drawn before the label in the list, such as a category's icon.
+export type SelectOption = { value: string; label: string; marker?: ReactNode; icon?: LucideIcon; indent?: boolean };
 
 const trigger = tv({
   base: "inline-flex max-w-full items-center justify-between gap-1.5 border border-line bg-surface text-body transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent data-[placeholder]:text-caption",
@@ -63,7 +65,7 @@ export function Select({ value, onChange, options, label, placeholder, size, ico
                   o.indent ? "pl-6" : "pl-2.5"
                 } relative`}
               >
-                {o.color && <span className="cat-dot size-2 shrink-0 rounded-full" style={{ backgroundColor: o.color }} aria-hidden />}
+                {o.marker}
                 {o.icon && <o.icon className="size-4 shrink-0 text-caption" aria-hidden />}
                 <RadixSelect.ItemText>{o.label}</RadixSelect.ItemText>
                 <RadixSelect.ItemIndicator className="absolute right-2">

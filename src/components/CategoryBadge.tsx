@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { CategoryDef } from "../../shared/types";
+import { CategoryIcon } from "./CategoryIcon";
 
 export function CategoryBadge({ category }: { category: CategoryDef }) {
   return (
@@ -9,7 +10,7 @@ export function CategoryBadge({ category }: { category: CategoryDef }) {
       onClick={(e) => e.stopPropagation()}
       className="inline-flex items-center gap-1.5 rounded-full bg-soft px-2 py-0.5 text-xs font-medium text-body transition-colors hover:text-title"
     >
-      <span className="cat-dot size-1.5 rounded-full" style={{ backgroundColor: category.color }} aria-hidden />
+      <CategoryIcon category={category} size="xs" />
       {category.name}
     </Link>
   );

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.0 - 2026-12-29
+
+- Categories and lists have icons, in place of the color dots. Existing ones get a matching icon the first time the server starts, after a copy of `categories.json` is saved
+- Change an icon in the category editor, or by clicking it on the category's page. New categories get a suggestion as you type
+- For development: `npm test`, and `npm run build:demo`, which builds without changing the running app
+
 ## 0.23.0 - 2026-12-21
 
 - Switch the Dashboard layout from a dropdown in the top bar. It shows on the Dashboard; the setting is still in Settings > Appearance too

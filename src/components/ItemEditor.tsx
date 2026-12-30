@@ -24,6 +24,7 @@ import { Checkbox } from "../ui/Checkbox";
 import { confirmDialog } from "../ui/Confirm";
 import { Segmented } from "../ui/Segmented";
 import { Select } from "../ui/Select";
+import { CategoryIcon, categoryOption } from "./CategoryIcon";
 import { LazyMarkdown as Markdown } from "./LazyMarkdown";
 
 // What the editor edits. `text` is a task's notes or a note's Markdown body,
@@ -267,7 +268,7 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
                 const c = categories.find((x) => x.slug === slug);
                 return (
                   <span key={slug} className="inline-flex h-7 items-center gap-1.5 rounded-full bg-soft px-2.5 text-xs font-medium text-title">
-                    <span className="cat-dot size-1.5 rounded-full" style={{ backgroundColor: c?.color }} />
+                    {c && <CategoryIcon category={c} size="xs" />}
                     {c?.name ?? slug}
                     <button
                       type="button"
@@ -286,9 +287,7 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
                 placeholder="+ Category"
                 value=""
                 onChange={(slug) => set({ categories: [...draft.categories, slug] })}
-                options={categories
-                  .filter((c) => !draft.categories.includes(c.slug))
-                  .map((c) => ({ value: c.slug, label: c.name, color: c.color, indent: c.parent !== null }))}
+                options={categories.filter((c) => !draft.categories.includes(c.slug)).map(categoryOption)}
               />
               {draft.categories.length === 0 && <span className="text-xs text-faint">None: it stays in the Inbox.</span>}
             </div>

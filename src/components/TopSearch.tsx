@@ -6,6 +6,7 @@ import { displayTitle, isNote, type CategoryDef, type Item } from "../../shared/
 import { api } from "../lib/api";
 import { formatDueLabel } from "../lib/dates";
 import { useStore } from "../store/useStore";
+import { CategoryIcon } from "./CategoryIcon";
 
 const PER_GROUP = 5;
 
@@ -15,7 +16,7 @@ type Result = {
   group: Group;
   title: string;
   subtitle?: string;
-  color?: string;
+  category?: CategoryDef; // drawn as its icon
   dim?: boolean;
   run: () => void;
 };
@@ -119,7 +120,7 @@ export function TopSearch() {
       group: isNote(item) ? "Notes" : "Tasks",
       title: displayTitle(item),
       subtitle: itemSubtitle(item, byName),
-      color: byName.get(item.categories[0])?.color,
+      category: byName.get(item.categories[0]),
       dim: item.status === "done" || item.status === "archived",
       run: () => {
         openEditor(item.id);
@@ -133,7 +134,7 @@ export function TopSearch() {
         group: "Categories",
         title: c.name,
         subtitle: c.parent ? `in ${byName.get(c.parent)?.name ?? c.parent}` : c.kind === "list" ? "List" : "Category",
-        color: c.color,
+        category: c,
         run: go(`/category/${c.slug}`),
       })),
       ...all.filter((it) => !isNote(it)).slice(0, PER_GROUP).map(itemResult),
@@ -287,12 +288,11 @@ export function TopSearch() {
                   className={`flex w-full items-start gap-3 px-4 py-2 text-left ${i === active ? "bg-soft" : ""}`}
                 >
                   {r.group === "Notes" ? (
-                    <StickyNote className="mt-0.5 size-3.5 shrink-0 text-accent" />
+                    <StickyNote className="mt-0.5 size-4 shrink-0 text-accent" />
+                  ) : r.category ? (
+                    <CategoryIcon category={r.category} className="mt-0.5" />
                   ) : (
-                    <span
-                      className="cat-dot mt-1.5 size-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: r.color ?? "var(--faint-text-color)" }}
-                    />
+                    <span className="mt-1.5 mr-1 ml-1 size-2 shrink-0 rounded-full bg-faint" aria-hidden />
                   )}
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate text-sm ${r.dim ? "text-faint line-through" : "text-title"}`}>

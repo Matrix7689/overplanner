@@ -105,7 +105,8 @@
     0 10px 28px -14px color-mix(in srgb, var(--color-brand-700) 30%, transparent);
   --pop-shadow: 0 2px 6px color-mix(in srgb, var(--color-brand-950) 8%, transparent),
     0 24px 56px -16px color-mix(in srgb, var(--color-brand-950) 35%, transparent);
-  --dot-ring: color-mix(in srgb, var(--color-brand-950) 14%, transparent);
+  --cat-lightness: min(l, 0.5);
+  --cat-tint: 14%;
   color-scheme: light;
 }
 
@@ -137,7 +138,8 @@ html.dark,
   --glass-bg: color-mix(in srgb, var(--color-brand-950) 65%, transparent);
   --card-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-brand-100) 6%, transparent), 0 14px 32px -18px rgb(0 0 0 / 0.75);
   --pop-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-brand-100) 8%, transparent), 0 24px 56px -14px rgb(0 0 0 / 0.8);
-  --dot-ring: color-mix(in srgb, var(--color-brand-100) 55%, transparent);
+  --cat-lightness: max(l, 0.75);
+  --cat-tint: 22%;
   --hairline: color-mix(in srgb, var(--color-brand-100) 10%, transparent);
 }
 
@@ -149,10 +151,18 @@ html.dark {
   box-shadow: var(--card-shadow);
 }
 
-/* A hairline round a category dot, so dark colours like Coffee's still show
-   on dark surfaces. */
-@utility cat-dot {
-  box-shadow: 0 0 0 1px var(--dot-ring);
+/* A category's icon, in its colour from --cat. Any colour can be picked, so its
+   lightness is limited to stay readable: --cat-lightness is set per theme. */
+@utility cat-icon {
+  color: var(--cat);
+
+  @supports (color: oklch(from red l c h)) {
+    color: oklch(from var(--cat) var(--cat-lightness) c h);
+  }
+}
+
+@utility cat-tile {
+  background-color: color-mix(in srgb, var(--cat) var(--cat-tint), transparent);
 }
 
 @utility pop-shadow {

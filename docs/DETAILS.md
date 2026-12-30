@@ -64,7 +64,7 @@ Bring in your Google Keep notes and WhatsApp chats with `npm run import`. [IMPOR
 
 All data is in `data/`:
 
-- `categories.json` your categories and lists. Created on first run from [defaults/categories.json](../defaults/categories.json), then yours to change in Settings
+- `categories.json` your categories and lists. Created on first run from [defaults/categories.json](../defaults/categories.json), then yours to change in Settings. Each has an `icon`, a name from [shared/categoryIcons.ts](../shared/categoryIcons.ts). Blank icons are filled when the server starts, after saving a copy as `categories.before-icons-….json`
 - `categories/<slug>.json` items, one file per category or list. An item with several categories is stored once, in the file of its first category
 - `inbox.json` items with no category
 - `settings.json` thresholds, backup path, UI preferences (`ui.theme`: `system`, `light` or `dark`; `ui.font`; `ui.customPalette`: six HEX colors, or `null` for the Mocha preset (the default; the others are in `src/lib/palette.ts`); `ui.sidebarCollapsed`; `ui.collapsedSections`; `ui.dashboardOrder`; `ui.dashboardLayout`: `grid`, `agenda` or `compact`; `ui.dashboardExpanded`: category slugs open in the compact layout)
@@ -78,7 +78,8 @@ All of `data/` is personal and git-ignored, so your categories and items never r
 | Method | Path | |
 |---|---|---|
 | GET | `/api/categories` | Master list |
-| POST | `/api/categories` | Add a category or list; the ID comes from its name |
+| POST | `/api/categories` | Add a category or list; the ID comes from its name. `icon` is optional and suggested if left out |
+| PATCH | `/api/categories/:slug` | Update any fields except the ID, including `icon` |
 | GET | `/api/items` | Tasks and notes (never deleted ones). Query: `q`, `kind` (`task`/`note`), `status` (`open`/`done`/`active`/`archived`), `category`, `source`, `dueFrom`, `dueTo` |
 | GET | `/api/items/:id` | One item |
 | POST | `/api/items` | Create a task (`kind` `task`/`list-item`, default) or a note (`kind: "note"`, `body`) |

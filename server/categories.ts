@@ -1,9 +1,11 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { z } from "zod";
+import { suggestIcon } from "../shared/categoryIcons";
 import { CategoriesFileSchema, type CreateCategorySchema, type UpdateCategorySchema } from "../shared/schemas";
 import type { CategoryDef } from "../shared/types";
 import { HttpError } from "./errors";
+import { fileStamp } from "./fileStamp";
 import { readJsonFile, withWriteLock, writeJsonFile } from "./jsonFile";
 
 // The master list, data/categories.json. Per-category item files are owned
@@ -81,7 +83,9 @@ export class CategoryRepo {
       }
 
       const order = Math.max(0, ...this.list.map((c) => c.order)) + 1;
-      await this.save([...this.list, { ...input, kind, slug: this.newSlug(input.name), icon: "", order }]);
+      const slug = this.newSlug(input.name);
+      const icon = input.icon ?? suggestIcon({ ...input, kind, slug });
+      await this.save([...this.list, { ...input, kind, slug, icon, order }]);
       return this.list;
     });
   }
@@ -109,6 +113,22 @@ export class CategoryRepo {
 
       await this.save(this.list.map((c) => (c.slug === slug ? next : c.parent === slug ? { ...c, kind: next.kind } : c)));
       return this.list;
+    });
+  }
+
+  // Gives every category with a blank icon a suggested one, after copying the
+  // file as it was. Icons already set stay, including names this version
+  // doesn't know. Returns null when there was nothing to fill.
+  fillBlankIcons(now = new Date()): Promise<{ filled: number; copy: string } | null> {
+    return withWriteLock(async () => {
+      const blank = (c: CategoryDef) => c.icon.trim() === "";
+      const filled = this.list.filter(blank).length;
+      if (filled === 0) return null;
+
+      const copy = `categories.before-icons-${fileStamp(now)}.json`;
+      await fs.copyFile(this.file, path.join(this.dataDir, copy), fs.constants.COPYFILE_EXCL);
+      await this.save(this.list.map((c) => (blank(c) ? { ...c, icon: suggestIcon(c) } : c)));
+      return { filled, copy };
     });
   }
 

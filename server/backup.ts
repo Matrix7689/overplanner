@@ -5,6 +5,7 @@ import { schedule, type ScheduledTask } from "node-cron";
 import { BackupStateSchema } from "../shared/schemas";
 import type { BackupState, BackupStatus } from "../shared/types";
 import { HttpError } from "./errors";
+import { fileStamp } from "./fileStamp";
 import { readJsonFile, withWriteLock, writeJsonFile } from "./jsonFile";
 import type { SettingsRepo } from "./settings";
 
@@ -163,10 +164,7 @@ async function prune(target: string, keep: number): Promise<void> {
   }
 }
 
-function snapshotName(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `overplanner-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
-}
+const snapshotName = (d: Date) => `overplanner-${fileStamp(d)}`;
 
 // Two backups in the same second get -2, -3, ...
 async function freeName(target: string, base: string): Promise<string> {

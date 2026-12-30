@@ -2,6 +2,7 @@ import { Check, Loader2, Plus, Sparkles } from "lucide-react";
 import type { JevUiStatus } from "../lib/useSuggestions";
 import { useStore } from "../store/useStore";
 import { Select } from "../ui/Select";
+import { CategoryIcon, categoryOption } from "./CategoryIcon";
 
 type Props = {
   scores: Record<string, number>;
@@ -46,7 +47,7 @@ export function CategoryChips({ scores, visible, isSelected, onToggle, onAdd, je
               style={selected ? { backgroundColor: `${c.color}26`, borderColor: `${c.color}80` } : undefined}
             >
               {selected ? <Check className="size-3" strokeWidth={3} /> : <Plus className="size-3" />}
-              <span className="cat-dot size-1.5 rounded-full" style={{ backgroundColor: c.color }} aria-hidden />
+              <CategoryIcon category={c} size="xs" />
               {c.name}
               {!selected && <span className="text-faint">· maybe</span>}
             </button>
@@ -59,7 +60,7 @@ export function CategoryChips({ scores, visible, isSelected, onToggle, onAdd, je
           placeholder="+ Category"
           value=""
           onChange={onAdd}
-          options={addable.map((c) => ({ value: c.slug, label: c.name, color: c.color, indent: c.parent !== null }))}
+          options={addable.map(categoryOption)}
         />
       </div>
 

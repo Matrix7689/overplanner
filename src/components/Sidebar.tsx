@@ -20,6 +20,7 @@ import type { CategoryDef, SidebarSection } from "../../shared/types";
 import { inboxItems, openCountBySlug, useStore } from "../store/useStore";
 import { Tooltip } from "../ui/Tooltip";
 import { CategoryEditor } from "./CategoryEditor";
+import { CategoryIcon } from "./CategoryIcon";
 
 type Props = {
   open: boolean;
@@ -219,20 +220,9 @@ function CategoryLink({ category, count, compact }: { category: CategoryDef; cou
   return (
     <Tooltip label={category.name} enabled={compact}>
       <NavLink to={`/category/${category.slug}`} draggable={false} className={linkClass(compact)} aria-label={category.name}>
-        {/* A colour dot; in the icons-only sidebar, the name's first letter on
-            the category colour so categories stay tellable apart. */}
-        <span className={`flex w-4 shrink-0 justify-center ${compact ? "md:hidden" : ""}`} aria-hidden>
-          <span className="cat-dot size-2 rounded-full" style={{ backgroundColor: category.color }} />
-        </span>
-        {compact && (
-          <span
-            className="hidden size-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold text-title md:flex"
-            style={{ backgroundColor: `${category.color}59` }}
-            aria-hidden
-          >
-            {category.name.charAt(0)}
-          </span>
-        )}
+        {/* On a tile in the icons-only sidebar. Phones always show the names. */}
+        <CategoryIcon category={category} className={compact ? "md:hidden" : ""} />
+        {compact && <CategoryIcon category={category} size="md" className="max-md:hidden" />}
         <span className={`flex-1 truncate ${compact ? "md:hidden" : ""}`}>{category.name}</span>
         {count ? <Count value={count} compact={compact} /> : null}
       </NavLink>

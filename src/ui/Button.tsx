@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 
 // Tailus's 3D solid button: a soft top-to-bottom gradient, an inset highlight
@@ -27,7 +27,7 @@ export const button = tv({
   defaultVariants: { variant: "solid", size: "md" },
 });
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof button>;
+type Props = ComponentProps<"button"> & VariantProps<typeof button>;
 
 export function Button({ variant, size, icon, className, type = "button", ...props }: Props) {
   return <button type={type} className={button({ variant, size, icon, className })} {...props} />;

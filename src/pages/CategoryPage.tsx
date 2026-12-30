@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { isNote, isTask, type Item, type Note } from "../../shared/types";
+import { CategoryIcon } from "../components/CategoryIcon";
+import { IconPickerDialog } from "../components/LazyIconPicker";
 import { ItemList } from "../components/ItemRow";
 import { NoteCard } from "../components/NoteCard";
 import { PageHeader } from "../components/PageHeader";
@@ -18,6 +20,7 @@ export function CategoryPage() {
   const subcategories = categories.filter((c) => c.parent === slug);
 
   const [showArchived, setShowArchived] = useState(false);
+  const [pickingIcon, setPickingIcon] = useState(false);
   const { hash } = useLocation();
 
   // The Dashboard's "N notes" chip links to #notes.
@@ -50,6 +53,17 @@ export function CategoryPage() {
   return (
     <>
       <PageHeader
+        icon={
+          <button
+            type="button"
+            aria-label="Change icon"
+            title="Change icon"
+            onClick={() => setPickingIcon(true)}
+            className="flex rounded-xl transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:brightness-125"
+          >
+            <CategoryIcon category={category} size="lg" />
+          </button>
+        }
         title={category.name}
         subtitle={
           <>
@@ -66,6 +80,8 @@ export function CategoryPage() {
         }
       />
 
+      {pickingIcon && <IconPickerDialog category={category} onClose={() => setPickingIcon(false)} />}
+
       <div className="mb-6 h-1 w-16 rounded-full" style={{ backgroundColor: category.color }} />
 
       {subcategories.length > 0 && (
@@ -78,7 +94,7 @@ export function CategoryPage() {
                 to={`/category/${c.slug}`}
                 className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm hover:bg-soft"
               >
-                <span className="cat-dot size-2 rounded-full" style={{ backgroundColor: c.color }} aria-hidden />
+                <CategoryIcon category={c} />
                 {c.name}
               </Link>
             ))}

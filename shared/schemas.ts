@@ -2,6 +2,7 @@
 // The server validates every read and write against these. The web app only
 // imports the inferred types (see types.ts), so Zod stays out of the bundle.
 import { z } from "zod";
+import { ICON_NAMES } from "./categoryIcons";
 
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Expected a lowercase-hyphenated slug");
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD");
@@ -17,7 +18,7 @@ export const CategoryDefSchema = z.object({
   kind: z.enum(["category", "list"]),
   parent: slug.nullable(),
   color: z.string(),
-  icon: z.string(),
+  icon: z.string(), // any string, so an unknown name in the file still loads
   order: z.number(),
   // Keyword rules: plain words match whole words (plurals too); entries with
   // punctuation, such as "youtube.com" or "$", match anywhere in the text.
@@ -38,6 +39,7 @@ export const CreateCategorySchema = z
     kind: z.enum(["category", "list"]),
     parent: slug.nullable(),
     color: HexColorSchema,
+    icon: z.enum(ICON_NAMES, "Unknown icon").optional(), // left out when adding: suggested
     keywords: z.array(z.string().trim().min(1)),
     showOnDashboard: z.boolean(),
     suggest: z.boolean(),
