@@ -116,7 +116,7 @@ export function QuickAdd({ placeholder = "Add a task, note or link…", categori
             { value: "note", label: "Note", icon: <StickyNote className="size-3.5" /> },
           ]}
         />
-        <Button type="submit" disabled={!trimmed || saving}>
+        <Button type="submit" specular disabled={!trimmed || saving}>
           <Plus className="size-4" />
           Add
         </Button>

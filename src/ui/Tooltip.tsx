@@ -1,11 +1,15 @@
-import * as RadixTooltip from "@radix-ui/react-tooltip";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { WarmTooltip, WarmTooltipGroup, type WarmTooltipSide } from "./reactbits/WarmTooltip";
 
-export const TooltipProvider = RadixTooltip.Provider;
+// One around the app: tooltips inside share a delay, and once one has shown,
+// the next follows the pointer without waiting.
+export function TooltipProvider({ delayDuration = 200, children }: { delayDuration?: number; children: ReactNode }) {
+  return <WarmTooltipGroup delay={delayDuration}>{children}</WarmTooltipGroup>;
+}
 
 type Props = {
   label: string;
-  side?: "top" | "right" | "bottom" | "left";
+  side?: WarmTooltipSide;
   // With this off the child renders on its own, with no tooltip.
   enabled?: boolean;
   children: ReactElement;
@@ -14,17 +18,8 @@ type Props = {
 export function Tooltip({ label, side = "right", enabled = true, children }: Props) {
   if (!enabled) return children;
   return (
-    <RadixTooltip.Root>
-      <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
-      <RadixTooltip.Portal>
-        <RadixTooltip.Content
-          side={side}
-          sideOffset={8}
-          className="pop-shadow data-[state=delayed-open]:animate-pop z-[70] rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-title"
-        >
-          {label}
-        </RadixTooltip.Content>
-      </RadixTooltip.Portal>
-    </RadixTooltip.Root>
+    <WarmTooltip content={label} side={side}>
+      {children}
+    </WarmTooltip>
   );
 }

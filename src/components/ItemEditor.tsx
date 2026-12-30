@@ -312,7 +312,7 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
           <Button variant="ghost" size="sm" className="ml-auto" onClick={() => void requestClose()}>
             Cancel
           </Button>
-          <Button size="sm" onClick={() => void save()} disabled={saving || (!note && !draft.title.trim())}>
+          <Button size="sm" specular onClick={() => void save()} disabled={saving || (!note && !draft.title.trim())}>
             {dirty ? "Save" : "Done"}
           </Button>
         </div>

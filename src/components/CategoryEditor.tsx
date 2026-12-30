@@ -6,7 +6,7 @@ import type { CategoryDef } from "../../shared/types";
 import { normalizeHex } from "../lib/palette";
 import { useStore } from "../store/useStore";
 import { Button } from "../ui/Button";
-import { Checkbox } from "../ui/Checkbox";
+import { Switch } from "../ui/Switch";
 import { confirmDialog } from "../ui/Confirm";
 import { Segmented } from "../ui/Segmented";
 import { Select } from "../ui/Select";
@@ -244,15 +244,13 @@ export function CategoryEditor({
                 <textarea value={keywords} rows={2} onChange={(e) => setKeywords(e.target.value)} className={`${input} resize-y`} />
               </Field>
 
-              <div className="space-y-2">
-                <label className="flex items-center gap-2 text-sm text-body">
-                  <Checkbox checked={showOnDashboard} onChange={setShowOnDashboard} label="Show on the Dashboard" />
+              <div className="space-y-3">
+                <Switch checked={showOnDashboard} onChange={setShowOnDashboard}>
                   Show on the Dashboard
-                </label>
-                <label className="flex items-center gap-2 text-sm text-body">
-                  <Checkbox checked={suggest} onChange={setSuggest} label="Suggest automatically" />
+                </Switch>
+                <Switch checked={suggest} onChange={setSuggest}>
                   Suggest automatically (off means you only file to it by hand)
-                </label>
+                </Switch>
               </div>
             </div>
 
@@ -266,7 +264,7 @@ export function CategoryEditor({
                 <Button variant="ghost" size="sm" onClick={() => void requestClose()}>
                   Cancel
                 </Button>
-                <Button type="submit" size="sm" disabled={saving}>
+                <Button type="submit" size="sm" specular disabled={saving}>
                   {!category ? "Add" : dirty ? "Save" : "Done"}
                 </Button>
               </div>

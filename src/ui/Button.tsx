@@ -1,5 +1,9 @@
-import type { ComponentProps } from "react";
+import { lazy, Suspense, type ComponentProps, type ComponentType } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
+import { useMediaQuery } from "./reactbits/environment";
+
+// Decoration only, so a failed download leaves the button as it is.
+const SpecularLayer = lazy<ComponentType>(() => import("./reactbits/SpecularLayer").catch(() => ({ default: () => null })));
 
 // Tailus's 3D solid button: a soft top-to-bottom gradient, an inset highlight
 // and a one-pixel edge, on the palette's action colours.
@@ -27,8 +31,29 @@ export const button = tv({
   defaultVariants: { variant: "solid", size: "md" },
 });
 
-type Props = ComponentProps<"button"> & VariantProps<typeof button>;
+type Props = ComponentProps<"button"> &
+  VariantProps<typeof button> & {
+    // Light that follows the mouse around the edge. For a page's or dialog's one
+    // main action: each uses a WebGL canvas, so never in repeated rows.
+    specular?: boolean;
+  };
 
-export function Button({ variant, size, icon, className, type = "button", ...props }: Props) {
-  return <button type={type} className={button({ variant, size, icon, className })} {...props} />;
+export function Button({ variant, size, icon, className, type = "button", specular, children, ...props }: Props) {
+  return (
+    <button type={type} className={button({ variant, size, icon, className: specular ? ["relative", className] : className })} {...props}>
+      {children}
+      {specular && <Specular />}
+    </button>
+  );
+}
+
+function Specular() {
+  const wanted = useMediaQuery("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+  return (
+    wanted && (
+      <Suspense fallback={null}>
+        <SpecularLayer />
+      </Suspense>
+    )
+  );
 }

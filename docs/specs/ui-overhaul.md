@@ -1,6 +1,6 @@
 # UI overhaul: ReactBits, category icons and new features
 
-- **Status:** approved 2026-12-29. The questions in section 12 are still open; the license and size ones need an answer before phase 2.
+- **Status:** approved 2026-12-29. The license and size questions in section 12 are answered; the one about imported tasks is open and matters only for phase 4.
 - **Written:** 2026-12-29, against Overplanner 0.23.0 (`07adfc5`) and ReactBits `9dccc7e`.
 - **Ships as:** four releases, 0.24.0 to 0.27.0. Each one works without the next.
 
@@ -596,6 +596,6 @@ Say so if any of these is wrong.
 
 ## 12. Open questions
 
-1. **License.** Is it fine to have adapted ReactBits source in this public repo? Alternatives are making the repo private or asking the author. Only phases 2 to 4 depend on this.
-2. **Size.** Is about a third more JavaScript on first load (218 kB to at most 295 kB, gzipped) acceptable? Most of it is `motion`, which ten of the 19 components need.
+1. **License.** Is it fine to have adapted ReactBits source in this public repo? Alternatives are making the repo private or asking the author. Only phases 2 to 4 depend on this. **Answered 2026-12-29:** fine, with credit in the README.
+2. **Size.** Is about a third more JavaScript on first load (218 kB to at most 295 kB, gzipped) acceptable? Most of it is `motion`, which ten of the 19 components need. **Answered 2026-12-29:** acceptable.
 3. **Imported tasks.** Should tasks that were already done when imported count towards streaks? Their dates come from the old app, so they could set a "best streak" you never had here. They can't be told apart reliably from imported tasks completed later. The simple fix is a start date: count streaks only from a day you choose. The spec counts everything for now.

@@ -138,7 +138,7 @@ export function PaletteEditor() {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" onClick={apply} disabled={!changed}>
+        <Button size="sm" specular onClick={apply} disabled={!changed}>
           Apply
         </Button>
         <Button

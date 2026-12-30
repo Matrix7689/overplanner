@@ -152,3 +152,15 @@ Then open [http://localhost:5173](http://localhost:5173).
 
 - [Technical details](docs/DETAILS.md): settings, how classification and backups work, data files and the API
 - [Changelog](CHANGELOG.md)
+
+## Credits
+
+The checkboxes, switches, segmented controls, sliders, tooltips, menu highlight and
+shiny buttons are adapted from [ReactBits](https://reactbits.dev) by
+[David Haz](https://github.com/DavidHDev).
+
+## License
+
+[MIT](LICENSE), except `src/ui/reactbits/`, which holds components from
+[ReactBits](https://reactbits.dev) under
+[MIT + Commons Clause](src/ui/reactbits/LICENSE.md).

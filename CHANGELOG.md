@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.25.0 - 2026-12-29
+
+- New checkboxes, switches, segmented controls, sliders, menus and tooltips, based on ReactBits. They work with every theme and stay still when your device asks for reduced motion
+- Segmented choices (Task/Note, theme, layout): Tab now stops once per control, and arrow keys move between the choices. You can also drag the pill
+- Add, Save and Apply have a light on their edge that follows the mouse
+
 ## 0.24.0 - 2026-12-29
 
 - Categories and lists have icons, in place of the color dots. Existing ones get a matching icon the first time the server starts, after a copy of `categories.json` is saved
