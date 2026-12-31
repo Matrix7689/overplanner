@@ -1,10 +1,9 @@
-import Fuse from "fuse.js";
 import { Loader2, Search, StickyNote, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router";
 import { displayTitle, isNote, type CategoryDef, type Item } from "../../shared/types";
 import { api } from "../lib/api";
-import { formatDueLabel } from "../lib/dates";
+import { categoryFuse as fuseFor, categorySubtitle, destinationFuse, itemSubtitle, PAGES, SETTINGS } from "../lib/searchEverything";
 import { useStore } from "../store/useStore";
 import { CategoryIcon } from "./CategoryIcon";
 
@@ -20,35 +19,6 @@ type Result = {
   dim?: boolean;
   run: () => void;
 };
-
-type Destination = { title: string; subtitle: string; keywords: string[]; to: string };
-
-// Settings sections link to their anchors on the Settings page.
-const SETTINGS: Destination[] = [
-  { title: "Appearance", subtitle: "Theme and Dashboard layout", keywords: ["dark mode", "light mode", "theme", "dashboard layout", "agenda", "compact", "grid"], to: "/settings#appearance" },
-  { title: "Font", subtitle: "Change the app's font", keywords: ["typeface", "text", "serif", "monospace"], to: "/settings#font" },
-  { title: "Categories", subtitle: "Edit or delete categories", keywords: ["rename", "category color", "keywords", "lists", "subcategory"], to: "/settings#categories" },
-  { title: "Theme colors", subtitle: "Your own HEX colors, with previews", keywords: ["palette", "hex", "color", "colour", "custom theme", "preview"], to: "/settings#theme-colors" },
-  { title: "Classification thresholds", subtitle: "When suggestion chips are pre-selected or shown as Maybe", keywords: ["chips", "threshold", "maybe", "auto-select", "suggestions"], to: "/settings#classification-thresholds" },
-  { title: "Backup", subtitle: "Google Drive folder, backups to keep, back up now", keywords: ["drive", "google drive", "restore", "force backup", "snapshot"], to: "/settings#backup" },
-  { title: "JEV", subtitle: "Classifier connection, last call, test", keywords: ["typesafe", "api key", "classifier", "ai"], to: "/settings#jev" },
-  { title: "Integrations", subtitle: "Web Share Target, Keep and WhatsApp imports", keywords: ["share", "keep", "whatsapp", "import"], to: "/settings#integrations" },
-  { title: "Categories list", subtitle: "Every category with its description and keywords", keywords: ["keywords", "descriptions", "categories.json"], to: "/settings#categories" },
-];
-
-const PAGES: Destination[] = [
-  { title: "Dashboard", subtitle: "Category cards and Quick Add", keywords: ["home"], to: "/" },
-  { title: "Inbox", subtitle: "Items without a category", keywords: ["uncategorized", "captures"], to: "/inbox" },
-  { title: "Calendar", subtitle: "Tasks by due date", keywords: ["due", "agenda", "schedule"], to: "/calendar" },
-  { title: "Results", subtitle: "Completed tasks and progress", keywords: ["progress", "stats", "done"], to: "/results" },
-  { title: "Dev", subtitle: "Scratchpad and code notes", keywords: ["scratchpad", "code"], to: "/dev" },
-  { title: "Settings", subtitle: "All settings", keywords: ["preferences", "options"], to: "/settings" },
-  { title: "Advanced search", subtitle: "Search with filters", keywords: ["filter", "find"], to: "/search" },
-];
-
-// Stricter than the item search: these lists are short labels, where loose
-// matching mostly adds noise. One typo still matches ("portflio").
-const fuseOptions = { threshold: 0.2, ignoreLocation: true };
 
 // The search bar in the top navigation. It searches only when you press
 // Enter (or the search button), then shows everything that matched in a
@@ -67,21 +37,9 @@ export function TopSearch() {
   const boxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const categoryFuse = useMemo(
-    () =>
-      new Fuse(categories, {
-        ...fuseOptions,
-        // Not descriptions: they name other categories ("Career and job
-        // applications go in Career"), which would make those match too.
-        keys: [
-          { name: "name", weight: 3 },
-          { name: "keywords", weight: 1 },
-        ],
-      }),
-    [categories],
-  );
-  const settingsFuse = useMemo(() => new Fuse(SETTINGS, { ...fuseOptions, keys: ["title", "keywords"] }), []);
-  const pagesFuse = useMemo(() => new Fuse(PAGES, { ...fuseOptions, keys: ["title", "keywords"] }), []);
+  const categoryFuse = useMemo(() => fuseFor(categories), [categories]);
+  const settingsFuse = useMemo(() => destinationFuse(SETTINGS), []);
+  const pagesFuse = useMemo(() => destinationFuse(PAGES), []);
 
   const open = query !== null;
   const close = () => {
@@ -133,7 +91,7 @@ export function TopSearch() {
         key: `cat:${c.slug}`,
         group: "Categories",
         title: c.name,
-        subtitle: c.parent ? `in ${byName.get(c.parent)?.name ?? c.parent}` : c.kind === "list" ? "List" : "Category",
+        subtitle: categorySubtitle(c, byName),
         category: c,
         run: go(`/category/${c.slug}`),
       })),
@@ -321,13 +279,4 @@ export function TopSearch() {
       )}
     </div>
   );
-}
-
-function itemSubtitle(item: Item, categories: Map<string, CategoryDef>): string {
-  const parts = item.categories.map((s) => categories.get(s)?.name ?? s);
-  if (parts.length === 0) parts.push("Inbox");
-  if (item.status === "done") parts.push("Done");
-  if (item.status === "archived") parts.push("Archived");
-  if (!isNote(item) && item.dueDate) parts.push(`Due ${formatDueLabel(item.dueDate)}`);
-  return parts.join(" · ");
 }

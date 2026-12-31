@@ -5,7 +5,8 @@
 // Changes: only the box is left (no label, strike-through, gap or 44px minimum
 // height); always controlled; a larger touch area that takes no space; Enter
 // doesn't toggle, as in a native checkbox; clicks don't reach the row behind;
-// Lucide's tick; our focus ring; follows reduced motion as it changes.
+// Lucide's tick; our focus ring; follows reduced motion as it changes; a larger
+// touch area on phones.
 import { animate, useMotionValue, useMotionValueEvent } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import { useReducedMotion } from "./environment";
@@ -102,7 +103,7 @@ export function SpringCheck({ checked, onChange, label, ringColor, fillColor, ch
         viaPointer.current = false;
         onChange(!checked);
       }}
-      className={`group relative size-(--sc-size) shrink-0 cursor-pointer touch-manipulation rounded-(--sc-radius) select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 ${className}`}
+      className={`group relative size-(--sc-size) shrink-0 cursor-pointer touch-manipulation rounded-(--sc-radius) select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 max-md:after:absolute max-md:after:-inset-3.25! ${className}`}
       style={
         {
           "--sc-ring": ringColor,

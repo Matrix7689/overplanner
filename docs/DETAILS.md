@@ -2,6 +2,10 @@
 
 How Overplanner works, for anyone changing it or setting it up in detail. To install it, start with the [README](../README.md).
 
+## Phone view
+
+Screens narrower than 48rem get a phone view (`src/phone/`) at the same address: a bottom bar with Home, Agenda, Add, Inbox and Browse. It uses the same data, theme and category order. Which category is open is kept in the browser, so it never changes the Dashboard on the PC. If the PC can't be reached, it says so and links to Capture.
+
 ## Phone capture
 
 `/capture/` is a small separate app for the phone: a text box, a Task/Note switch and a list of what's waiting. It only ever sends items to the PC's Inbox (uncategorized, to be filed from the PC) and never downloads anything, so none of your other data is on the phone.
@@ -67,7 +71,7 @@ All data is in `data/`:
 - `categories.json` your categories and lists. Created on first run from [defaults/categories.json](../defaults/categories.json), then yours to change in Settings. Each has an `icon`, a name from [shared/categoryIcons.ts](../shared/categoryIcons.ts). Blank icons are filled when the server starts, after saving a copy as `categories.before-icons-….json`
 - `categories/<slug>.json` items, one file per category or list. An item with several categories is stored once, in the file of its first category
 - `inbox.json` items with no category
-- `settings.json` thresholds, backup path, UI preferences (`ui.theme`: `system`, `light` or `dark`; `ui.font`; `ui.customPalette`: six HEX colors, or `null` for the Mocha preset (the default; the others are in `src/lib/palette.ts`); `ui.sidebarCollapsed`; `ui.collapsedSections`; `ui.dashboardOrder`; `ui.dashboardLayout`: `grid`, `agenda` or `compact`; `ui.dashboardExpanded`: category slugs open in the compact layout)
+- `settings.json` thresholds, backup path, UI preferences (`ui.theme`: `system`, `light` or `dark`; `ui.font`; `ui.customPalette`: six HEX colors, or `null` for the Mocha preset (the default; the others are in `src/lib/palette.ts`); `ui.sidebarCollapsed`; `ui.collapsedSections`; `ui.dashboardOrder`; `ui.dashboardLayout`: `grid`, `agenda` or `compact`, on wide screens only; `ui.dashboardExpanded`: category slugs open in the compact layout, on wide screens only)
 - `feedback.json` classification corrections
 - `backup.json` outcome of the last backups
 
@@ -94,6 +98,7 @@ All of `data/` is personal and git-ignored, so your categories and items never r
 ## Layout
 
 - `src/` web app (pages, components, Zustand store, API client)
+- `src/phone/` the phone view, loaded only on narrow screens
 - `server/` Express API, storage, search, purge job, classification (`server/classify/`)
 - `shared/` Zod schemas and types used by both
 - `defaults/` the categories a new install starts with

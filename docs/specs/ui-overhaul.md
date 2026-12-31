@@ -2,7 +2,7 @@
 
 - **Status:** approved 2026-12-29. The license and size questions in section 12 are answered; the one about imported tasks is open and matters only for phase 4.
 - **Written:** 2026-12-29, against Overplanner 0.23.0 (`07adfc5`) and ReactBits `9dccc7e`.
-- **Ships as:** four releases, 0.24.0 to 0.27.0. Each one works without the next.
+- **Ships as:** four releases. 0.24.0 and 0.25.0 have shipped. Phases 3 and 4 follow the phone view (`mobile-view.md`), as 0.31.0 and 0.32.0. Each one works without the next.
 
 ## 1. Goals and limits
 
@@ -475,12 +475,12 @@ Change "Small components built on Radix UI primitives. Their styling is adapted 
 > **0.25.0**
 > - New checkboxes, switches, segmented controls, sliders, menus and tooltips, based on ReactBits. Arrow keys now move between segmented choices
 >
-> **0.26.0**
+> **0.31.0**
 > - Dashboard cards glow in their category's color, and numbers roll when they change
 > - Results: a chart you can scrub through, day by day
 > - Sidebar: lines connect a category to its subcategories. Errors appear as toasts
 >
-> **0.27.0**
+> **0.32.0**
 > - Undo after completing, archiving or deleting, with a button or Ctrl+Z. Deleting a task or note no longer asks first
 > - Swipe a row on a phone to complete, pin or delete
 > - Results: 14, 30 or 90 days, plus your current and best streak. Set a weekly goal in Settings
@@ -516,7 +516,7 @@ Every phase ends with: typecheck and tests pass, size within budget, the matrix 
 - [ ] Changing theme or palette recolours `SpecularButton` without a reload.
 - [ ] Replacing one wrapper with its 0.24.0 version still builds.
 
-### Phase 3: cards, sidebar and Results (0.26.0)
+### Phase 3: cards, sidebar and Results (0.31.0)
 
 `SpotlightCard`, `Counter`, `LatticeLoader`, `StatusMark`, error toasts, `ActivityRibbon` at 14 days, lazy pages.
 
@@ -525,7 +525,7 @@ Every phase ends with: typecheck and tests pass, size within budget, the matrix 
 - [ ] Sidebar links, counts, current page, folding, icons-only mode and Add behave as before.
 - [ ] An error toast stays until dismissed and is announced.
 
-### Phase 4: features (0.27.0)
+### Phase 4: features (0.32.0)
 
 In this order, so that each builds on the last: undo, swipe, burst, Results range and streaks, goal, triage, review, `@`.
 

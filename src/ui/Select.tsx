@@ -1,7 +1,8 @@
 import * as RadixSelect from "@radix-ui/react-select";
 import { Check, ChevronDown, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { tv } from "tailwind-variants";
+import { useBackLayer } from "../lib/useBackLayer";
 import { GlideHighlight } from "./reactbits/GlideHighlight";
 
 // Radix doesn't allow an item with an empty value, so "" maps to this inside.
@@ -14,8 +15,8 @@ const trigger = tv({
   base: "group inline-flex max-w-full items-center justify-between gap-1.5 border border-line bg-surface text-body transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent data-[placeholder]:text-caption",
   variants: {
     size: {
-      xs: "h-7 rounded-full px-2.5 text-xs",
-      sm: "h-8 rounded-lg px-2.5 text-xs",
+      xs: "h-7 rounded-full px-2.5 text-xs max-md:h-11 max-md:px-3.5",
+      sm: "h-8 rounded-lg px-2.5 text-xs max-md:h-11 max-md:text-sm",
     },
   },
   defaultVariants: { size: "sm" },
@@ -36,9 +37,13 @@ type Props = {
 
 export function Select({ value, onChange, options, label, placeholder, size, iconOnlyOnPhones, className }: Props) {
   const Icon = options.find((o) => o.value === value)?.icon;
+  const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
   const hasEmptyOption = options.some((o) => o.value === "");
   return (
     <RadixSelect.Root
+      open={open}
+      onOpenChange={setOpen}
       value={value === "" ? (hasEmptyOption ? EMPTY : "") : value}
       onValueChange={(v) => onChange(v === EMPTY ? "" : v)}
     >
@@ -63,7 +68,7 @@ export function Select({ value, onChange, options, label, placeholder, size, ico
                 <RadixSelect.Item
                   key={o.value || EMPTY}
                   value={o.value || EMPTY}
-                  className={`flex cursor-default items-center gap-2 rounded-lg py-1.5 pr-7 text-sm text-body outline-none select-none data-[highlighted]:text-title data-[state=checked]:font-medium ${
+                  className={`flex cursor-default items-center gap-2 rounded-lg py-1.5 pr-7 text-sm text-body max-md:min-h-11 outline-none select-none data-[highlighted]:text-title data-[state=checked]:font-medium ${
                     o.indent ? "pl-6" : "pl-2.5"
                   } relative`}
                 >

@@ -1,61 +1,18 @@
-import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import type { Item, ItemQuery } from "../../shared/types";
 import { categoryOption } from "../components/CategoryIcon";
 import { ItemList } from "../components/ItemRow";
 import { PageHeader } from "../components/PageHeader";
-import { api } from "../lib/api";
+import { SOURCES, useItemSearch } from "../lib/useItemSearch";
 import { useStore } from "../store/useStore";
 import { Select } from "../ui/Select";
-
-const FILTER_KEYS = ["kind", "status", "category", "source", "dueFrom", "dueTo"] as const;
-
-const SOURCES: { value: string; label: string }[] = [
-  { value: "manual", label: "Manual" },
-  { value: "share", label: "Shared" },
-  { value: "keep-import", label: "Google Keep" },
-  { value: "whatsapp-import", label: "WhatsApp" },
-];
 
 // Local search on the server (Fuse.js). Filters narrow the set before the
 // text match. The URL holds the query so results can be bookmarked.
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const categories = useStore((s) => s.categories);
-  // Re-run the search when items change (for example, one is marked done).
-  const items = useStore((s) => s.items);
-
-  const [results, setResults] = useState<Item[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
   const q = params.get("q") ?? "";
-  const hasFilters = FILTER_KEYS.some((k) => params.get(k));
-  const active = q.trim() !== "" || hasFilters;
-  const key = params.toString();
-
-  useEffect(() => {
-    if (!active) {
-      setResults(null);
-      return;
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      const query = Object.fromEntries(new URLSearchParams(key)) as ItemQuery;
-      api
-        .items(query, controller.signal)
-        .then((found) => {
-          setResults(found);
-          setError(null);
-        })
-        .catch((err) => {
-          if (!controller.signal.aborted) setError(err instanceof Error ? err.message : String(err));
-        });
-    }, 150);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [key, active, items]);
+  const { results, error, active, hasFilters } = useItemSearch(params);
 
   const update = (name: string, value: string) => {
     const next = new URLSearchParams(params);

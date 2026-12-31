@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.26.0 - 2026-12-31
+
+- Phones have their own view. Home has one row per category, with Overdue, Today and Pinned filters
+- A bottom bar replaces the slide-out menu. Browse has search, every category and list, Results, Settings and backup status
+- Back closes what's open first: a sheet, the editor, a dialog or a menu
+- If your PC can't be reached, the phone says so and links to Capture. A change that failed is never shown as saved
+- The moving background no longer runs on phones, to save battery
+
 ## 0.25.3 - 2026-12-30
 
 - Dashboard: Reset order, Expand all and Pinned Tasks are proper buttons, with a solid background and a light on their edge that follows the mouse. The moving background no longer makes them hard to read

@@ -15,13 +15,17 @@ import type {
   UpdateCategoryInput,
   UpdateItemInput,
 } from "../../shared/types";
-import { api } from "../lib/api";
+import { api, onContact, UnconfirmedError } from "../lib/api";
 
 type LoadStatus = "loading" | "ready" | "error";
 
 type State = {
   status: LoadStatus;
-  loadError: string | null;
+  loadError: string | null; // why loading failed, also between tries
+  // Phones only: the last request didn't reach the PC, and when the items on
+  // screen were read. Cleared by the next refresh that works.
+  unreachable: boolean;
+  itemsAt: number | null;
   // Last failed save, shown as a dismissible banner.
   notice: string | null;
 
@@ -46,7 +50,8 @@ type State = {
   // Mutations return null when the server rejects them (the notice says why).
   addItem: (input: CreateItemInput) => Promise<Item | null>;
   updateItem: (id: string, patch: UpdateItemInput) => Promise<Item | null>;
-  setStatus: (id: string, status: ItemStatus) => Promise<void>;
+  // Whether it was saved.
+  setStatus: (id: string, status: ItemStatus) => Promise<boolean>;
   setCategories: (id: string, categories: string[]) => Promise<void>;
   updateSettings: (patch: SettingsPatch) => void;
   setTheme: (theme: Theme) => void;
@@ -67,6 +72,10 @@ let settingsTimer: ReturnType<typeof setTimeout> | undefined;
 
 export const useStore = create<State>()((set, get) => {
   const fail = (action: string, err: unknown) => {
+    if (err instanceof UnconfirmedError) {
+      set({ notice: err.message });
+      return;
+    }
     set({ notice: `Couldn't ${action}: ${err instanceof Error ? err.message : String(err)}` });
   };
 
@@ -75,6 +84,8 @@ export const useStore = create<State>()((set, get) => {
   return {
     status: "loading",
     loadError: null,
+    unreachable: false,
+    itemsAt: null,
     notice: null,
     categories: [],
     items: [],
@@ -92,15 +103,14 @@ export const useStore = create<State>()((set, get) => {
       for (let attempt = 1; ; attempt++) {
         try {
           const [categories, items, settings] = await Promise.all([api.categories(), api.items(), api.settings()]);
-          set({ status: "ready", categories, items, settings });
+          set({ status: "ready", loadError: null, unreachable: false, itemsAt: Date.now(), categories, items, settings });
           void get().refreshClassifier();
           void get().refreshBackup();
           return;
         } catch (err) {
-          if (attempt >= LOAD_ATTEMPTS) {
-            set({ status: "error", loadError: err instanceof Error ? err.message : String(err) });
-            return;
-          }
+          const last = attempt >= LOAD_ATTEMPTS;
+          set({ status: last ? "error" : "loading", loadError: err instanceof Error ? err.message : String(err) });
+          if (last) return;
           await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
         }
       }
@@ -164,7 +174,7 @@ export const useStore = create<State>()((set, get) => {
     // ignored: the next refresh tries again and what's on screen stays.
     refreshItems: async () => {
       try {
-        set({ items: await api.items() });
+        set({ items: await api.items(), itemsAt: Date.now(), unreachable: false });
       } catch {
         // Keep the current list.
       }
@@ -219,12 +229,13 @@ export const useStore = create<State>()((set, get) => {
         try {
           await api.deleteItem(id);
           set((s) => ({ items: s.items.filter((it) => it.id !== id) }));
+          return true;
         } catch (err) {
           fail("delete the item", err);
+          return false;
         }
-        return;
       }
-      await get().updateItem(id, { status });
+      return (await get().updateItem(id, { status })) !== null;
     },
 
     setCategories: async (id, categories) => {
@@ -258,6 +269,15 @@ export const useStore = create<State>()((set, get) => {
       }, SETTINGS_SAVE_DELAY_MS);
     },
   };
+});
+
+// After the PC was out of reach, a save may have worked without the phone
+// knowing, so the first answer from it reads the items again.
+onContact((reached) => {
+  const { unreachable, status, refreshItems } = useStore.getState();
+  if (reached === !unreachable) return;
+  useStore.setState({ unreachable: !reached });
+  if (reached && status === "ready") void refreshItems();
 });
 
 // Helpers that operate on plain arrays. Components select `items` from the

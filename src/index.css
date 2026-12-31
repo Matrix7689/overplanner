@@ -30,6 +30,7 @@
   --animate-content-show: content-show 180ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-pop: pop 140ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-menu-pop: menu-pop 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-sheet-up: sheet-up 220ms cubic-bezier(0.23, 1, 0.32, 1);
 
   @keyframes overlay-show {
     from { opacity: 0; }
@@ -42,6 +43,10 @@
   @keyframes menu-pop {
     from { opacity: 0; transform: scale(0.95); }
     to { opacity: 1; transform: none; }
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: none; }
   }
   @keyframes pop {
     from { opacity: 0; transform: translateY(-4px) scale(0.98); }
@@ -205,6 +210,19 @@ body {
   color: var(--body-text-color);
   font-feature-settings: var(--font-features, "cv11", "ss01");
   @apply antialiased;
+}
+
+/* Phones: small text is 13px, fields are 16px so the browser doesn't zoom in on
+   them, and pulling down doesn't reload the page. */
+@media not all and (min-width: 48rem) {
+  :root {
+    --text-xs: 0.8125rem;
+    overscroll-behavior-y: none;
+  }
+
+  :is(input, textarea):is(.text-xs, .text-sm) {
+    font-size: max(16px, 1rem);
+  }
 }
 
 /* Thin, palette-coloured scrollbars. */

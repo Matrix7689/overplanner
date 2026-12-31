@@ -25,9 +25,9 @@ export const button = tv({
         "bg-danger text-page [box-shadow:rgb(255_255_255/0.18)_0_1px_0_0_inset] hover:brightness-110 disabled:opacity-45",
     },
     size: {
-      xs: "h-7 px-2.5 text-xs",
-      sm: "h-8 px-3 text-sm",
-      md: "h-9.5 px-4 text-sm",
+      xs: "h-7 px-2.5 text-xs max-md:h-11 max-md:px-3.5",
+      sm: "h-8 px-3 text-sm max-md:h-11 max-md:px-4",
+      md: "h-9.5 px-4 text-sm max-md:h-11",
     },
     icon: {
       true: "aspect-square px-0",

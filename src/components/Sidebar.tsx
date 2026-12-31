@@ -11,7 +11,6 @@ import {
   Search,
   Settings,
   TrendingUp,
-  X,
   type LucideIcon,
 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
@@ -23,14 +22,9 @@ import { Tooltip } from "../ui/Tooltip";
 import { CategoryEditor } from "./CategoryEditor";
 import { CategoryIcon } from "./CategoryIcon";
 
-type Props = {
-  open: boolean;
-  onClose: () => void;
-};
-
-// "Compact" is the icons-only desktop sidebar. The phone drawer ignores it,
-// which is why every compact style below uses the md: prefix.
-export function Sidebar({ open, onClose }: Props) {
+// "Compact" is the icons-only sidebar. Phones have a bottom bar instead
+// (src/phone/BottomBar.tsx).
+export function Sidebar() {
   const categories = useStore((s) => s.categories);
   const items = useStore((s) => s.items);
   const compact = useStore((s) => s.settings.ui.sidebarCollapsed);
@@ -48,20 +42,11 @@ export function Sidebar({ open, onClose }: Props) {
 
   return (
     <>
-      {/* Backdrop for the mobile drawer */}
-      <div
-        className={`fixed inset-0 z-30 bg-(--overlay-bg) backdrop-blur-sm transition-opacity md:hidden ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-        onClick={onClose}
-        aria-hidden
-      />
-
       {/* The sidebar stays dark in both light and dark mode. */}
       <aside
-        className={`surface-dark fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-linear-to-b from-surface to-page shadow-[1px_0_0_0_var(--hairline)] transition-transform md:static md:translate-x-0 ${
-          compact ? "md:w-16" : "md:w-68"
-        } ${open ? "translate-x-0" : "-translate-x-full"}`}
+        className={`surface-dark flex shrink-0 flex-col bg-linear-to-b from-surface to-page shadow-[1px_0_0_0_var(--hairline)] ${
+          compact ? "w-16" : "w-68"
+        }`}
       >
         <div className={`flex items-center justify-between px-4 pt-5 pb-4 ${compact ? "md:justify-center md:px-0" : ""}`}>
           <NavLink to="/" draggable={false} className={`flex items-center gap-2.5 ${compact ? "md:hidden" : ""}`}>
@@ -78,14 +63,6 @@ export function Sidebar({ open, onClose }: Props) {
               {compact ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}
             </button>
           </Tooltip>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-caption hover:bg-white/10 md:hidden"
-            aria-label="Close navigation"
-          >
-            <X className="size-5" />
-          </button>
         </div>
 
         <nav className={`flex-1 overflow-x-hidden overflow-y-auto px-3 pb-4 ${compact ? "md:px-2" : ""}`}>

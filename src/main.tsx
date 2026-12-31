@@ -1,6 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
+import { loadPhoneApp } from "./components/PhoneView";
+import { dropStaleBackLayers } from "./lib/useBackLayer";
+import { isPhone } from "./lib/usePhone";
 import { router } from "./router";
 import { useStore } from "./store/useStore";
 // Only @font-face rules: the browser downloads just the font in use.
@@ -13,6 +16,8 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./index.css";
 
 void useStore.getState().load();
+dropStaleBackLayers();
+if (isPhone()) loadPhoneApp().catch(() => {}); // PhoneView shows the failure
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

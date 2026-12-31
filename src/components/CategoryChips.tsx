@@ -39,7 +39,7 @@ export function CategoryChips({ scores, visible, isSelected, onToggle, onAdd, je
               onClick={() => onToggle(slug)}
               aria-pressed={selected}
               title={score !== undefined ? `Score ${Math.round(score * 100)}%` : "Added by you"}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors max-md:min-h-11 max-md:px-3.5 ${
                 selected
                   ? "border-transparent font-medium text-title"
                   : "border-dashed border-faint/50 text-caption hover:border-accent hover:text-title"

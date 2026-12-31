@@ -14,12 +14,61 @@ import type {
   UpdateCategoryInput,
   UpdateItemInput,
 } from "../../shared/types";
+import { isPhone } from "./usePhone";
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
-  });
+// The PC didn't answer. The message completes "Couldn't save the item: …".
+export class UnreachableError extends Error {
+  constructor(message = "your PC can't be reached") {
+    super(message);
+  }
+}
+
+// A change was sent, but no answer came in time: it may have been saved.
+export class UnconfirmedError extends UnreachableError {
+  constructor() {
+    super("Couldn't confirm that this was saved. The lists update once your PC can be reached.");
+  }
+}
+
+let report: (reached: boolean) => void = () => {};
+// Tells whether each request on a phone reached the PC.
+export const onContact = (listener: typeof report) => void (report = listener);
+
+const TIME_LIMIT_MS = 10_000;
+
+// A phone can lose the PC at any time (asleep, Tailscale off), and a request
+// could then hang for minutes, so there it gets a time limit.
+async function reach(path: string, init: RequestInit, limit: number | null): Promise<Response> {
+  if (!isPhone()) return fetch(path, init);
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  let timedOut = false;
+  const timer = limit === null ? undefined : setTimeout(() => ((timedOut = true), cancel()), limit);
+  if (init.signal?.aborted) cancel();
+  init.signal?.addEventListener("abort", cancel);
+  try {
+    const res = await fetch(path, { ...init, signal: controller.signal });
+    // What `tailscale serve` answers when the app isn't running.
+    if (res.status === 502 || res.status === 503 || res.status === 504) throw new UnreachableError();
+    report(true);
+    return res;
+  } catch (err) {
+    if (init.signal?.aborted) throw err;
+    report(false);
+    throw timedOut && (init.method ?? "GET") !== "GET" ? new UnconfirmedError() : new UnreachableError();
+  } finally {
+    clearTimeout(timer);
+    init.signal?.removeEventListener("abort", cancel);
+  }
+}
+
+// `limit` is in milliseconds, and null for none.
+async function request<T>(path: string, init?: RequestInit, limit: number | null = TIME_LIMIT_MS): Promise<T> {
+  const res = await reach(
+    `/api${path}`,
+    { ...init, headers: { "Content-Type": "application/json", ...init?.headers } },
+    limit,
+  );
   if (!res.ok) {
     let message = `${res.status} ${res.statusText}`;
     try {
@@ -70,13 +119,13 @@ export const api = {
   deleteItem: (id: string) => request<void>(`/items/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
   classify: (input: ClassifyRequest, signal?: AbortSignal) =>
-    request<ClassifyResult>("/classify", { ...json("POST", input), signal }),
+    request<ClassifyResult>("/classify", { ...json("POST", input), signal }, input.jev === false ? undefined : 15_000),
 
   classifierStatus: () => request<ClassifierStatus>("/classify/status"),
 
   backupStatus: () => request<BackupStatus>("/backup"),
 
-  runBackup: () => request<BackupStatus>("/backup", { method: "POST" }),
+  runBackup: () => request<BackupStatus>("/backup", { method: "POST" }, null),
 
   settings: () => requestSettings(),
 

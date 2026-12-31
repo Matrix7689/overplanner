@@ -11,6 +11,7 @@ import { backupFailed } from "../lib/backup";
 import { DASHBOARD_LAYOUTS } from "../lib/dashboardLayouts";
 import { formatDateTime } from "../lib/dates";
 import { FONTS } from "../lib/fonts";
+import { usePhone } from "../lib/usePhone";
 import { useStore } from "../store/useStore";
 import { Branches } from "../ui/Branches";
 import { Button } from "../ui/Button";
@@ -43,6 +44,7 @@ export function SettingsPage() {
   const settings = useStore((s) => s.settings);
   const updateSettings = useStore((s) => s.updateSettings);
   const setTheme = useStore((s) => s.setTheme);
+  const phone = usePhone();
   const { hash } = useLocation();
 
   // Opened from a search result such as /settings#backup: scroll to it.
@@ -64,6 +66,9 @@ export function SettingsPage() {
           {settings.ui.theme === "system" && (
             <p className="text-xs text-faint">Follows your device's light or dark setting.</p>
           )}
+          {/* Phones always show their own Home. */}
+          {!phone && (
+          <>
           <div>
             <p className="mb-1.5 text-sm text-body">Dashboard layout</p>
             <Segmented
@@ -76,6 +81,8 @@ export function SettingsPage() {
           <p className="text-xs text-faint">
             {DASHBOARD_LAYOUTS.find((l) => l.value === settings.ui.dashboardLayout)?.description}
           </p>
+          </>
+          )}
         </Section>
 
         <Section title="Font" description="Bundled with the app, so it works offline. Applies straight away.">

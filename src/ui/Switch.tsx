@@ -10,7 +10,7 @@ type Props = {
 // An on/off setting.
 export function Switch({ checked, onChange, children }: Props) {
   return (
-    <label className="flex cursor-pointer items-center gap-3 text-sm text-body">
+    <label className="flex cursor-pointer items-center gap-3 text-sm text-body max-md:min-h-11">
       <SquishSwitch
         checked={checked}
         onChange={onChange}

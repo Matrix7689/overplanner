@@ -1,5 +1,6 @@
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { create } from "zustand";
+import { useBackLayer } from "../lib/useBackLayer";
 import { Button } from "./Button";
 
 type Request = {
@@ -30,6 +31,7 @@ export function ConfirmHost() {
     request?.resolve(ok);
     useConfirmStore.setState({ request: null });
   };
+  useBackLayer(request !== null, () => finish(false));
 
   return (
     <AlertDialog.Root open={request !== null} onOpenChange={(open) => !open && finish(false)}>

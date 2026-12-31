@@ -19,11 +19,13 @@ type Props = {
   // badges under the title. "none" has no date, but the same row layout.
   endDate?: "due" | "added" | "none";
   badgesBelow?: boolean;
+  // Off: just the title and date, without a line of the details.
+  showText?: boolean;
 };
 
 // One row for a task or a note. Tasks get a done checkbox; notes get a note
 // icon. Clicking the text opens the editor.
-export function ItemRow({ item, showCategories = true, hideCategory, compact = false, endDate, badgesBelow = false }: Props) {
+export function ItemRow({ item, showCategories = true, hideCategory, compact = false, endDate, badgesBelow = false, showText = true }: Props) {
   const categories = useStore((s) => s.categories);
   const setStatus = useStore((s) => s.setStatus);
   const openEditor = useStore((s) => s.openEditor);
@@ -66,11 +68,11 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
     <button
       type="button"
       onClick={() => openEditor(item.id)}
-      className={badgesBelow ? "block w-full text-left" : "min-w-0 flex-1 text-left"}
+      className={badgesBelow ? "block w-full text-left" : "min-w-0 flex-1 text-left max-md:basis-20"}
       title="Edit"
     >
       <p className={`text-sm break-words ${done ? "text-faint line-through" : "text-title"}`}>{title}</p>
-      {!compact && snippet && item.title && <p className="mt-0.5 truncate text-xs text-caption">{snippet}</p>}
+      {!compact && showText && snippet && item.title && <p className="mt-0.5 truncate text-xs text-caption">{snippet}</p>}
       {!compact && (dueDate || badges.length > 0 || item.checklist.length > 0) && (
         <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
           {dueDate && (
@@ -142,7 +144,7 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
   );
 
   return (
-    <li className={`group flex items-start gap-3 ${compact ? "py-1.5" : "py-2.5"}${endDate ? " @container" : ""}`}>
+    <li className={`group flex items-start gap-3 max-md:flex-wrap max-md:justify-end ${compact ? "py-1.5" : "py-2.5"}${endDate ? " @container" : ""}`}>
       {note ? (
         <StickyNote className="mt-0.5 size-5 shrink-0 p-0.5 text-accent" aria-label="Note" />
       ) : (
@@ -150,7 +152,7 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
       )}
 
       {badgesBelow ? (
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 max-md:basis-20">
           {text}
           {badges.length > 0 && (
             <div className="mt-1 flex flex-wrap items-center gap-1.5">

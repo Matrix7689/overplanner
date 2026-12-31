@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { isIconName, suggestIcon } from "../../shared/categoryIcons";
 import type { CategoryDef } from "../../shared/types";
 import { normalizeHex } from "../lib/palette";
+import { useBackLayer } from "../lib/useBackLayer";
 import { useStore } from "../store/useStore";
 import { Button } from "../ui/Button";
 import { Switch } from "../ui/Switch";
@@ -97,6 +98,9 @@ export function CategoryEditor({
     if (dirty && !(await confirmDialog({ title: "Discard your changes?", confirmLabel: "Discard", danger: true }))) return;
     onClose();
   };
+
+  useBackLayer(true, () => void requestClose());
+  useBackLayer(pickingIcon, closeIcons);
 
   const save = async (e: FormEvent) => {
     e.preventDefault();

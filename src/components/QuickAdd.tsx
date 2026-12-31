@@ -16,6 +16,9 @@ type Props = {
   // What a task becomes here: "list-item" on a list's page.
   taskKind?: "task" | "list-item";
   onAdded?: (title: string, categories: string[]) => void;
+  // For a caller that keeps the text while this isn't on screen.
+  initialText?: string;
+  onTextChange?: (text: string) => void;
 };
 
 type Mode = "task" | "note";
@@ -38,10 +41,14 @@ function splitNote(text: string): { title: string; body: string } {
   return text.length <= SINGLE_LINE_TITLE ? { title: text, body: "" } : { title: "", body: text };
 }
 
-export function QuickAdd({ placeholder = "Add a task, note or link…", categories, taskKind, onAdded }: Props) {
+export function QuickAdd({ placeholder = "Add a task, note or link…", categories, taskKind, onAdded, initialText = "", onTextChange }: Props) {
   const addItem = useStore((s) => s.addItem);
   const allCategories = useStore((s) => s.categories);
-  const [text, setText] = useState("");
+  const [text, setTextState] = useState(initialText);
+  const setText = (next: string) => {
+    setTextState(next);
+    onTextChange?.(next);
+  };
   const [chosenMode, setChosenMode] = useState<Mode | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -96,14 +103,14 @@ export function QuickAdd({ placeholder = "Add a task, note or link…", categori
       onSubmit={submit}
       className="card-shadow space-y-2.5 rounded-2xl border border-line bg-card p-2.5 transition-colors focus-within:border-accent/60"
     >
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-2 max-md:flex-wrap max-md:justify-between">
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
           rows={1}
-          className="field-sizing-content max-h-60 min-h-9.5 min-w-0 flex-1 resize-none bg-transparent px-2 py-2 text-sm text-title outline-none placeholder:text-faint"
+          className="field-sizing-content max-h-60 min-h-9.5 min-w-0 flex-1 resize-none max-md:min-h-11 max-md:basis-full bg-transparent px-2 py-2 text-sm text-title outline-none placeholder:text-faint"
         />
         <Segmented
           label="Type"

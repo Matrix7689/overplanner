@@ -6,7 +6,7 @@
 // its text; measured by layout instead of on screen, which is wrong while a
 // dialog scales in; every choice has a spoken name, for when its text is
 // hidden; the pill has a shadow; our focus ring; follows reduced motion as it
-// changes.
+// changes; taller on phones.
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { useReducedMotion } from "./environment";
@@ -62,7 +62,7 @@ const nearestSlot = (slots: Slot[], x: number) => {
   return slots.reduce((best, s, i) => (distance(s) < distance(slots[best]) ? i : best), 0);
 };
 
-const CELL = "inline-flex h-6 min-w-9 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap";
+const CELL = "inline-flex h-6 min-w-9 max-md:h-9 max-md:min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap";
 
 export function RubberSegment({ items, value, onChange, label, trackColor, thumbColor, textColor, activeTextColor, className = "" }: Props) {
   const index = Math.max(0, items.findIndex((item) => item.value === value));
@@ -305,7 +305,7 @@ export function RubberSegment({ items, value, onChange, label, trackColor, thumb
             // or a screen reader.
             if (e.detail === 0 && i !== index) select(i);
           }}
-          className={`${CELL} cursor-pointer text-(--rs-ink) transition-[color,transform] duration-160 hover:text-(--rs-ink-active) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent aria-checked:cursor-grab group-data-[held]:cursor-grabbing data-[pressed]:scale-[0.96]`}
+          className={`${CELL} relative cursor-pointer max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-1 text-(--rs-ink) transition-[color,transform] duration-160 hover:text-(--rs-ink-active) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent aria-checked:cursor-grab group-data-[held]:cursor-grabbing data-[pressed]:scale-[0.96]`}
         >
           {item.content}
         </button>

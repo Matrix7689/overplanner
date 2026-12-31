@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { iconLabel, searchIcons, suggestIcon, type IconName } from "../../shared/categoryIcons";
 import type { CategoryDef } from "../../shared/types";
 import { ICONS } from "../lib/categoryIcons";
+import { useBackLayer } from "../lib/useBackLayer";
 import { useStore } from "../store/useStore";
 import { Button } from "../ui/Button";
 import { CategoryIcon } from "./CategoryIcon";
@@ -133,6 +134,7 @@ export function IconPickerDialog({ category, onClose }: { category: CategoryDef;
   const suggested = suggestIcon(category);
   const content = useRef<HTMLDivElement>(null);
   const [opener] = useState(() => document.activeElement);
+  useBackLayer(true, onClose);
 
   const pick = async (icon: IconName) => {
     if (icon === category.icon) return onClose();

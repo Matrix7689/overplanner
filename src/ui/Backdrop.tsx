@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentProps, type ComponentType } from "react";
 import type GhostFibersCopy from "./reactbits/GhostFibers";
-import { useMediaQuery, useReducedMotion, useResolvedColors } from "./reactbits/environment";
+import { useReducedMotion, useResolvedColors } from "./reactbits/environment";
 
 // Decoration only, so a failed download leaves the plain page glow.
 const GhostFibers = lazy<ComponentType<ComponentProps<typeof GhostFibersCopy>>>(() =>
@@ -39,13 +39,12 @@ function useActive(): boolean {
 
 // Ribbons of fine fibers behind the page, in the theme's two accents. They
 // drift slowly while the app is in use and hold still when it's idle, or always
-// with reduced motion. The parent must be positioned and isolated.
+// with reduced motion. Not on phones, to save battery. The parent must be positioned and isolated.
 export function Backdrop({ dark }: { dark: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const colors = useResolvedColors(ref, ["var(--accent-color)", "var(--accent-2-color)"]);
   const active = useActive();
   const still = useReducedMotion();
-  const small = useMediaQuery("(max-width: 47.99rem)");
 
   return (
     <div
@@ -63,8 +62,8 @@ export function Backdrop({ dark }: { dark: boolean }) {
             paused={!active || still}
             speed={0.35}
             flow={0.15}
-            layers={small ? 2 : 3}
-            threads={small ? 40 : 60}
+            layers={3}
+            threads={60}
             density={0.8}
             particles={0.3}
             sparkle={0.2}

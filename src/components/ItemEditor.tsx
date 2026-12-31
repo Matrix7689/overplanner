@@ -18,6 +18,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { isNote, type ChecklistEntry, type Item, type UpdateItemInput } from "../../shared/types";
 import { COPY_LABELS, itemAsText, useCopy } from "../lib/clipboard";
 import { newId } from "../lib/id";
+import { useBackLayer } from "../lib/useBackLayer";
+import { usePhone } from "../lib/usePhone";
 import { useStore } from "../store/useStore";
 import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Checkbox";
@@ -26,6 +28,7 @@ import { Segmented } from "../ui/Segmented";
 import { Select } from "../ui/Select";
 import { CategoryIcon, categoryOption } from "./CategoryIcon";
 import { LazyMarkdown as Markdown } from "./LazyMarkdown";
+import { Notice } from "./Notice";
 
 // What the editor edits. `text` is a task's notes or a note's Markdown body,
 // so switching between Task and Note keeps what was typed.
@@ -112,6 +115,9 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
     onClose();
   };
 
+  const phone = usePhone();
+  useBackLayer(true, () => void requestClose());
+
   const save = async () => {
     if (!dirty) return onClose();
     if (!note && !draft.title.trim()) {
@@ -134,8 +140,9 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
       });
       if (!ok) return;
     }
-    await setStatus(item.id, status);
-    onClose();
+    const saved = await setStatus(item.id, status);
+    // The editor covers a phone's whole screen, so closing would look like it worked.
+    if (saved || !phone) onClose();
   };
 
   const finished = item.status === "done" || item.status === "archived";
@@ -302,6 +309,8 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
             />
           </Field>
         </div>
+
+        {phone && <Notice phone className="mx-4 mb-3" />}
 
         {/* Footer */}
         <div className="flex items-center gap-2 border-t border-line px-4 py-3">
