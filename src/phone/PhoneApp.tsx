@@ -2,21 +2,24 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import type { CategoryDef } from "../../shared/types";
-import { Notice } from "../components/Notice";
 import { Unreachable } from "../components/Unreachable";
 import { useStore } from "../store/useStore";
 import { useReducedMotion } from "../ui/reactbits/environment";
 import { AddSheet } from "./AddSheet";
+import { Agenda } from "./Agenda";
 import { BottomBar } from "./BottomBar";
 import { Browse } from "./Browse";
+import { EditScreen, reopenEditor } from "./EditScreen";
 import { Home } from "./Home";
+import { Inbox } from "./Inbox";
 import { useKeyboard } from "./useKeyboard";
 import { useScrollMemory } from "./useScrollMemory";
 
 const TABS = ["/", "/calendar", "/inbox", "/search"];
 
-// The phone's frame: one scrolling page, the bottom bar and the Add sheet. Home
-// and Browse are the phone's own; the other pages are shared with wide screens.
+// The phone's frame: one scrolling page, the bottom bar, the Add sheet and the
+// editor. The four tabs are the phone's own; the other pages are shared with wide
+// screens.
 export function PhoneApp() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -29,9 +32,9 @@ export function PhoneApp() {
   useScrollMemory(scroller, content);
   useCaptureOffline(status === "ready");
   useReconnect();
+  useEffect(reopenEditor, []);
 
   const [adding, setAdding] = useState<{ category?: CategoryDef } | null>(null);
-  const draft = useRef("");
   useEffect(() => setAdding(null), [pathname]);
 
   const ready = status === "ready";
@@ -74,25 +77,29 @@ export function PhoneApp() {
 
       <main ref={scroller} className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain">
         <div ref={content} className={ready ? "px-4 pt-4 pb-6" : "h-full"}>
-          <Ready>{pathname === "/" ? <Home onAdd={(category) => setAdding({ category })} /> : pathname === "/search" ? <Browse /> : <Outlet />}</Ready>
+          <Ready><Page path={pathname} onAdd={(category) => setAdding({ category })} /></Ready>
         </div>
       </main>
 
-      <div className="relative">
-        {!adding && <Notice phone className="absolute inset-x-3 bottom-full z-20 mb-3 pop-shadow" />}
-        {ready && !keyboard && pathname !== "/settings" && (
-          <BottomBar
-            onAdd={() => setAdding({ category: pageCategory })}
-            onCurrent={() => scroller.current?.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" })}
-          />
-        )}
-      </div>
-
-      {adding && (
-        <AddSheet category={adding.category} text={draft.current} onText={(text) => (draft.current = text)} onClose={() => setAdding(null)} />
+      {ready && !keyboard && pathname !== "/settings" && (
+        <BottomBar
+          onAdd={() => setAdding({ category: pageCategory })}
+          onCurrent={() => scroller.current?.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" })}
+        />
       )}
+
+      {adding && <AddSheet category={adding.category} onClose={() => setAdding(null)} />}
+      <EditScreen keyboard={keyboard} />
     </div>
   );
+}
+
+function Page({ path, onAdd }: { path: string; onAdd: (category?: CategoryDef) => void }) {
+  if (path === "/") return <Home onAdd={onAdd} />;
+  if (path === "/calendar") return <Agenda onAdd={() => onAdd()} />;
+  if (path === "/inbox") return <Inbox />;
+  if (path === "/search") return <Browse />;
+  return <Outlet />;
 }
 
 function Ready({ children }: { children: ReactNode }) {

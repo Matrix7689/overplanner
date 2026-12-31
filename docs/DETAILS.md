@@ -48,7 +48,7 @@ Settings come from environment variables or a `.env` file in the project root (g
 4. Saving never waits on JEV. If it fails or times out, the keyword guess is used.
 5. Whenever you save categories that differ from the pre-selected ones, or change an item's categories later, the example goes to `data/feedback.json`.
 
-Quick Add on the Dashboard and Inbox asks JEV after a short pause in typing. In the Inbox, items get keyword suggestions at once and "Ask JEV" on demand.
+Quick Add, and Add on phones, ask JEV after a short pause in typing. In the Inbox, items get keyword suggestions at once and "Ask JEV" on demand.
 
 ## Backup
 

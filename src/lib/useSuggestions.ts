@@ -11,12 +11,18 @@ type JevState = { text: string; status: "pending" | JevCallStatus; error?: strin
 
 export type JevUiStatus = "idle" | "pending" | JevCallStatus;
 
+// Categories turned on or off by hand.
+export type Overrides = Record<string, boolean>;
+type Held = { overrides: Overrides; setOverrides: (next: (current: Overrides) => Overrides) => void };
+
 // Category suggestions for a piece of text, following the spec's flow:
 // keyword rules come back almost at once, then JEV refines them (after a
 // pause in typing when `autoJev` is on, or when requestJev() is called).
 // Chips are pre-selected at the auto-select threshold and shown from the
-// "Maybe" threshold; the user's toggles survive later score updates.
-export function useSuggestions(text: string, { autoJev }: { autoJev: boolean }) {
+// "Maybe" threshold; the user's toggles survive later score updates, and can be
+// `held` by the caller. While `offline`, nothing is asked; text without an answer
+// is asked for again afterwards.
+export function useSuggestions(text: string, { autoJev, held, offline }: { autoJev: boolean; held?: Held; offline?: boolean }) {
   const trimmed = text.trim();
   const settings = useStore((s) => s.settings);
   const jevConfigured = useStore((s) => s.classifier?.jev.configured ?? false);
@@ -24,23 +30,26 @@ export function useSuggestions(text: string, { autoJev }: { autoJev: boolean }) 
   const [keyword, setKeyword] = useState<Result | null>(null);
   const [jev, setJev] = useState<JevState | null>(null);
   const [jevRequestedFor, setJevRequestedFor] = useState<string | null>(null);
-  const [overrides, setOverrides] = useState<Record<string, boolean>>({});
+  const [failedFor, setFailedFor] = useState<string | null>(null);
+  const own = useState<Overrides>({});
+  const [overrides, setOverrides] = held ? [held.overrides, held.setOverrides] : own;
 
   // Keyword pass.
   useEffect(() => {
-    if (!trimmed) return;
+    if (!trimmed || offline || (offline === false && keyword?.text === trimmed)) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       api
         .classify({ text: trimmed, jev: false }, controller.signal)
         .then((r) => setKeyword({ text: trimmed, scores: r.scores, method: r.method }))
-        .catch(() => undefined); // No chips is an acceptable failure mode.
+        .catch(() => !controller.signal.aborted && setFailedFor(trimmed)); // No chips is an acceptable failure mode.
     }, KEYWORD_DELAY_MS);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [trimmed]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trimmed, offline]);
 
   // JEV pass. Never blocks saving: callers save with whatever is ready.
   const wantJev = jevConfigured && trimmed !== "" && (autoJev || jevRequestedFor === trimmed);
@@ -100,12 +109,18 @@ export function useSuggestions(text: string, { autoJev }: { autoJev: boolean }) 
     jevStatus: (jev?.text === trimmed ? jev.status : "idle") as JevUiStatus,
     jevError: jev?.text === trimmed ? jev.error : undefined,
     jevConfigured,
+    // Nothing yet for this text, and still trying.
+    loading: trimmed !== "" && !current && failedFor !== trimmed,
+    method: current?.method ?? ("manual" as const),
 
     toggle: (slug: string) => setOverrides((o) => ({ ...o, [slug]: !isSelected(slug) })),
     add: (slug: string) => setOverrides((o) => ({ ...o, [slug]: true })),
+    // Exactly these, from the category picker.
+    choose: (slugs: string[]) =>
+      setOverrides(() => Object.fromEntries([...visible.map((s) => [s, false]), ...slugs.map((s) => [s, true])])),
     requestJev: () => setJevRequestedFor(trimmed),
     reset: () => {
-      setOverrides({});
+      setOverrides(() => ({}));
       setJevRequestedFor(null);
     },
 

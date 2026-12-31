@@ -1,6 +1,6 @@
 # Phone view
 
-- **Status:** approved on 2026-12-31. Phase 1 is built and live since 2026-12-31. The user tried it and confirmed that it works.
+- **Status:** approved on 2026-12-31. Phase 1 is built and live since 2026-12-31. The user tried it and confirmed that it works. Phase 2 is live since 2026-12-31, and the user confirmed that it works too.
 - **Written:** 2026-12-31, against Overplanner 0.25.3 (`c809ca7`).
 - **Design:** `overplanner-mobile-screens.png` (not in the repository). Its tasks are demo data and its colours are the Midnight preset.
 - **Ships as:** five releases, 0.26.0 to 0.30.0. Each works without the next.
@@ -258,7 +258,7 @@ Full screen. Cancel and Save stay at the top, the actions at the bottom, and the
 
 | Page | Changes below 48rem |
 |---|---|
-| Category | Back arrow. Heading 24px. The inline Quick Add goes, because Add starts with this category. Notes stay in one column as cards, with Pin and Archive at 44px. "Done" and "Show archived" become full-width rows |
+| Category | Back arrow. Heading 24px. The inline Quick Add goes, because Add starts with this category (done in phase 2). Notes stay in one column as cards, with Pin and Archive at 44px. "Done" and "Show archived" become full-width rows |
 | Results | Two number tiles, the 14-day chart, then pie above bars. Labels 13px, bar rows 44px |
 | Dev, not found | Padding only. Dev stays reachable through search |
 | Category editor, icon picker | Fields and buttons at the sizes in section 10 |
@@ -507,13 +507,13 @@ View switch, loading, bottom bar, Back, scroll memory, Home, Browse, unreachable
 
 `useQuickAdd`, `useItemDraft`, toasts for messages and errors, the four screens.
 
-- [ ] Quick Add and the wide editor behave as before, after their logic moves.
-- [ ] A failed Add keeps text, date and categories. Retrying after a timed-out success creates one item, with the latest text.
-- [ ] Every field in the current editor can be changed on the phone.
-- [ ] Unsaved edits: Cancel and Back both ask. Turning the phone keeps them.
-- [ ] "Mark as done" keeps unsaved edits.
-- [ ] One-tap filing with two strong suggestions adds nothing to `feedback.json`.
-- [ ] Every task on the Calendar page is in Agenda.
+- [x] Quick Add and the wide editor behave as before, after their logic moves.
+- [x] A failed Add keeps text, date and categories. Retrying after a timed-out success creates one item, with the latest text.
+- [x] Every field in the current editor can be changed on the phone.
+- [x] Unsaved edits: Cancel and Back both ask. Turning the phone keeps them.
+- [x] "Mark as done" keeps unsaved edits.
+- [x] One-tap filing with two strong suggestions adds nothing to `feedback.json`.
+- [x] Every task on the Calendar page is in Agenda.
 
 ### Phase 3: Undo and swipe (0.28.0)
 

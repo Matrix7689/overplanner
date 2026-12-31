@@ -7,12 +7,14 @@ import { ItemList } from "../components/ItemRow";
 import { NoteCard } from "../components/NoteCard";
 import { PageHeader } from "../components/PageHeader";
 import { QuickAdd } from "../components/QuickAdd";
+import { usePhone } from "../lib/usePhone";
 import { inCategories, useStore, withDescendants } from "../store/useStore";
 import { Branches } from "../ui/Branches";
 import { NotFoundPage } from "./NotFoundPage";
 
 export function CategoryPage() {
   const { slug = "" } = useParams();
+  const phone = usePhone();
   const categories = useStore((s) => s.categories);
   const items = useStore((s) => s.items);
 
@@ -107,13 +109,16 @@ export function CategoryPage() {
         </section>
       )}
 
-      <section className="mb-6">
-        <QuickAdd
-          placeholder={`Add to ${category.name}…`}
-          categories={[category.slug]}
-          taskKind={isList ? "list-item" : "task"}
-        />
-      </section>
+      {/* On phones, Add starts with this category. */}
+      {!phone && (
+        <section className="mb-6">
+          <QuickAdd
+            placeholder={`Add to ${category.name}…`}
+            categories={[category.slug]}
+            taskKind={isList ? "list-item" : "task"}
+          />
+        </section>
+      )}
 
       {open.length === 0 ? (
         <section className="card-shadow rounded-2xl border border-line bg-card px-4">

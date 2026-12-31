@@ -1,6 +1,7 @@
 import { Check, Loader2, Plus, Sparkles } from "lucide-react";
 import type { JevUiStatus } from "../lib/useSuggestions";
 import { useStore } from "../store/useStore";
+import { Button } from "../ui/Button";
 import { Select } from "../ui/Select";
 import { CategoryIcon, categoryOption } from "./CategoryIcon";
 
@@ -9,7 +10,9 @@ type Props = {
   visible: string[];
   isSelected: (slug: string) => boolean;
   onToggle: (slug: string) => void;
-  onAdd: (slug: string) => void;
+  onAdd?: (slug: string) => void;
+  // Phones: opens the category picker instead of the menu.
+  onOther?: () => void;
   jevStatus: JevUiStatus;
   jevError?: string;
   // Shown when nothing is selected, e.g. "It will go to the Inbox."
@@ -18,7 +21,7 @@ type Props = {
 
 // Suggested categories as toggleable chips. Selected chips are filled;
 // "Maybe" chips are dashed and unselected until tapped.
-export function CategoryChips({ scores, visible, isSelected, onToggle, onAdd, jevStatus, jevError, emptyHint }: Props) {
+export function CategoryChips({ scores, visible, isSelected, onToggle, onAdd, onOther, jevStatus, jevError, emptyHint }: Props) {
   const categories = useStore((s) => s.categories);
   const bySlug = new Map(categories.map((c) => [c.slug, c]));
   const addable = categories.filter((c) => !visible.includes(c.slug));
@@ -54,14 +57,21 @@ export function CategoryChips({ scores, visible, isSelected, onToggle, onAdd, je
           );
         })}
 
-        <Select
-          size="xs"
-          label="Add a category"
-          placeholder="+ Category"
-          value=""
-          onChange={onAdd}
-          options={addable.map(categoryOption)}
-        />
+        {onAdd && (
+          <Select
+            size="xs"
+            label="Add a category"
+            placeholder="+ Category"
+            value=""
+            onChange={onAdd}
+            options={addable.map(categoryOption)}
+          />
+        )}
+        {onOther && (
+          <Button variant="outlined" size="xs" onClick={onOther}>
+            Other
+          </Button>
+        )}
       </div>
 
       <JevLine status={jevStatus} error={jevError} />
@@ -70,7 +80,7 @@ export function CategoryChips({ scores, visible, isSelected, onToggle, onAdd, je
   );
 }
 
-function JevLine({ status, error }: { status: JevUiStatus; error?: string }) {
+export function JevLine({ status, error }: { status: JevUiStatus; error?: string }) {
   if (status === "pending") {
     return (
       <p className="flex items-center gap-1 text-xs text-faint">

@@ -35,6 +35,7 @@ let report: (reached: boolean) => void = () => {};
 export const onContact = (listener: typeof report) => void (report = listener);
 
 const TIME_LIMIT_MS = 10_000;
+const KEYWORD_LIMIT_MS = 5_000; // Add waits for these before it saves
 
 // A phone can lose the PC at any time (asleep, Tailscale off), and a request
 // could then hang for minutes, so there it gets a time limit.
@@ -119,7 +120,7 @@ export const api = {
   deleteItem: (id: string) => request<void>(`/items/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
   classify: (input: ClassifyRequest, signal?: AbortSignal) =>
-    request<ClassifyResult>("/classify", { ...json("POST", input), signal }, input.jev === false ? undefined : 15_000),
+    request<ClassifyResult>("/classify", { ...json("POST", input), signal }, input.jev === false ? KEYWORD_LIMIT_MS : 15_000),
 
   classifierStatus: () => request<ClassifierStatus>("/classify/status"),
 

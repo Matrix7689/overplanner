@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.27.0 - 2026-12-31
+
+- Phones: a new Add sheet with due dates (Today, Tomorrow or any date). Closing it keeps what you typed, and trying again after a failed save never adds an item twice
+- Phones: a full-screen editor. Mark as done and Archive save your other edits too
+- Phones: the Inbox files an item with one tap in its best category, or in others you choose
+- Phones: Agenda replaces the Calendar page, with overdue, today, this week and later, then pinned and new tasks without a date
+- Errors and confirmations appear as small messages at the bottom of the screen
+
 ## 0.26.0 - 2026-12-31
 
 - Phones have their own view. Home has one row per category, with Overdue, Today and Pinned filters

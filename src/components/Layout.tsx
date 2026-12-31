@@ -7,19 +7,18 @@ import { Backdrop } from "../ui/Backdrop";
 import { Button } from "../ui/Button";
 import { ConfirmHost } from "../ui/Confirm";
 import { useMediaQuery } from "../ui/reactbits/environment";
+import { Toasts } from "../ui/Toasts";
 import { TooltipProvider } from "../ui/Tooltip";
 import { BackupStatus } from "./BackupStatus";
 import { ItemEditor } from "./ItemEditor";
 import { LayoutPicker } from "./LayoutPicker";
-import { Notice } from "./Notice";
 import { PhoneView } from "./PhoneView";
 import { Sidebar } from "./Sidebar";
 import { TopSearch } from "./TopSearch";
 
 const ITEM_REFRESH_MS = 60_000;
 
-// Phones get their own frame and screens (src/phone/). What both share is here,
-// so an open editor survives the switch when a phone is turned.
+// Phones get their own frame and screens (src/phone/). What both share is here.
 export function Layout() {
   const phone = usePhone();
   useThemeSync();
@@ -42,8 +41,9 @@ export function Layout() {
   return (
     <TooltipProvider delayDuration={200}>
       {phone ? <PhoneView /> : <WideFrame />}
+      {!phone && <ItemEditor />}
       <ConfirmHost />
-      <ItemEditor />
+      <Toasts />
     </TooltipProvider>
   );
 }
@@ -71,7 +71,6 @@ function WideFrame() {
         {/* relative: keeps absolutely positioned content, such as sr-only text, from stretching the page behind it. */}
         <main className="relative flex-1 overflow-y-auto">
           <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-9">
-            <Notice className="mb-6" />
             <Content />
           </div>
         </main>

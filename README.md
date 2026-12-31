@@ -10,7 +10,7 @@ A self-hosted task and notes app, built as an alternative to Google Keep. It run
 
 ### Mobile app
 
-<img src="docs/Screenshot_11.png" alt="Phone capture app" width="260">
+<img src="docs/Screenshot_12.png" alt="Home on a phone" width="260"> <img src="docs/Screenshot_13.png" alt="Adding a task on a phone" width="260"> <img src="docs/Screenshot_11.png" alt="Phone capture app" width="260">
 
 <details>
 <summary><strong>View more screenshots</strong></summary>
@@ -55,7 +55,7 @@ A self-hosted task and notes app, built as an alternative to Google Keep. It run
 - Categories and lists, suggested as you type
 - A dashboard of cards you can drag to reorder, plus a calendar, progress charts and search across everything
 - Light and dark modes, with your own colors and font
-- A phone app for quick capture that works offline
+- A phone view for everyday use, and a separate capture app that works offline
 - Automatic backups to any folder, including Google Drive
 - Import from Google Keep and WhatsApp
 

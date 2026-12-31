@@ -14,12 +14,11 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { isNote, type ChecklistEntry, type Item, type UpdateItemInput } from "../../shared/types";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ChecklistEntry, Item } from "../../shared/types";
 import { COPY_LABELS, itemAsText, useCopy } from "../lib/clipboard";
 import { newId } from "../lib/id";
-import { useBackLayer } from "../lib/useBackLayer";
-import { usePhone } from "../lib/usePhone";
+import { useItemDraft } from "../lib/useItemDraft";
 import { useStore } from "../store/useStore";
 import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Checkbox";
@@ -28,58 +27,8 @@ import { Segmented } from "../ui/Segmented";
 import { Select } from "../ui/Select";
 import { CategoryIcon, categoryOption } from "./CategoryIcon";
 import { LazyMarkdown as Markdown } from "./LazyMarkdown";
-import { Notice } from "./Notice";
 
-// What the editor edits. `text` is a task's notes or a note's Markdown body,
-// so switching between Task and Note keeps what was typed.
-type Draft = {
-  kind: "task" | "list-item" | "note";
-  title: string;
-  text: string;
-  dueDate: string;
-  categories: string[];
-  tags: string;
-  checklist: ChecklistEntry[];
-  pinned: boolean;
-};
-
-function draftOf(item: Item): Draft {
-  return {
-    kind: item.kind,
-    title: item.title,
-    text: isNote(item) ? item.body : item.notes,
-    dueDate: isNote(item) ? "" : (item.dueDate ?? ""),
-    categories: item.categories,
-    tags: item.tags.join(", "),
-    checklist: item.checklist,
-    pinned: item.pinned,
-  };
-}
-
-const parseTags = (s: string) => [...new Set(s.split(",").map((t) => t.trim()).filter(Boolean))];
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-
-// The PATCH for what changed. Changing kind sends the text under the new
-// kind's field; the server converts the rest.
-function patchFor(item: Item, d: Draft): UpdateItemInput {
-  const before = draftOf(item);
-  const patch: UpdateItemInput = {};
-  const toNote = d.kind === "note";
-  const kindChanged = d.kind !== item.kind;
-  if (kindChanged) patch.kind = d.kind;
-  if (d.title.trim() !== before.title) patch.title = d.title.trim();
-  if (kindChanged || d.text !== before.text) {
-    if (toNote) patch.body = d.text;
-    else patch.notes = d.text;
-  }
-  if (!toNote && (kindChanged || d.dueDate !== before.dueDate)) patch.dueDate = d.dueDate || null;
-  if (!same(d.categories, before.categories)) patch.categories = d.categories;
-  if (!same(parseTags(d.tags), item.tags)) patch.tags = parseTags(d.tags);
-  if (!same(d.checklist, before.checklist)) patch.checklist = d.checklist.filter((e) => e.text.trim());
-  if (d.pinned !== before.pinned) patch.pinned = d.pinned;
-  return patch;
-}
-
+// The editor on wide screens. Phones have phone/EditScreen.
 export function ItemEditor() {
   const editingId = useStore((s) => s.editingId);
   const item = useStore((s) => s.items.find((it) => it.id === s.editingId));
@@ -99,15 +48,12 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
   const categories = useStore((s) => s.categories);
   const updateItem = useStore((s) => s.updateItem);
   const setStatus = useStore((s) => s.setStatus);
-  const [draft, setDraft] = useState<Draft>(() => draftOf(item));
+  const { draft, set, patch, dirty, valid } = useItemDraft(item, "newest");
   const [preview, setPreview] = useState(false);
   const [saving, setSaving] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
 
-  const patch = useMemo(() => patchFor(item, draft), [item, draft]);
-  const dirty = Object.keys(patch).length > 0;
   const note = draft.kind === "note";
-  const set = (p: Partial<Draft>) => setDraft((d) => ({ ...d, ...p }));
   const { state: copyState, copy } = useCopy();
 
   const requestClose = async () => {
@@ -115,12 +61,9 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
     onClose();
   };
 
-  const phone = usePhone();
-  useBackLayer(true, () => void requestClose());
-
   const save = async () => {
     if (!dirty) return onClose();
-    if (!note && !draft.title.trim()) {
+    if (!valid) {
       titleRef.current?.focus();
       return;
     }
@@ -140,9 +83,8 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
       });
       if (!ok) return;
     }
-    const saved = await setStatus(item.id, status);
-    // The editor covers a phone's whole screen, so closing would look like it worked.
-    if (saved || !phone) onClose();
+    await setStatus(item.id, status);
+    onClose();
   };
 
   const finished = item.status === "done" || item.status === "archived";
@@ -310,8 +252,6 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
           </Field>
         </div>
 
-        {phone && <Notice phone className="mx-4 mb-3" />}
-
         {/* Footer */}
         <div className="flex items-center gap-2 border-t border-line px-4 py-3">
           <span className="text-xs text-faint">
@@ -321,7 +261,7 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
           <Button variant="ghost" size="sm" className="ml-auto" onClick={() => void requestClose()}>
             Cancel
           </Button>
-          <Button size="sm" specular onClick={() => void save()} disabled={saving || (!note && !draft.title.trim())}>
+          <Button size="sm" specular onClick={() => void save()} disabled={saving || !valid}>
             {dirty ? "Save" : "Done"}
           </Button>
         </div>

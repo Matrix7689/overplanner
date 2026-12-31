@@ -7,6 +7,7 @@ import { useStore } from "../store/useStore";
 import { Checkbox } from "../ui/Checkbox";
 import { confirmDialog } from "../ui/Confirm";
 import { CategoryBadge } from "./CategoryBadge";
+import { CategoryIcon } from "./CategoryIcon";
 
 type Props = {
   item: Item;
@@ -21,11 +22,13 @@ type Props = {
   badgesBelow?: boolean;
   // Off: just the title and date, without a line of the details.
   showText?: boolean;
+  // Phones: one plain line under the title with the category, and the date.
+  meta?: "category" | "date";
 };
 
 // One row for a task or a note. Tasks get a done checkbox; notes get a note
 // icon. Clicking the text opens the editor.
-export function ItemRow({ item, showCategories = true, hideCategory, compact = false, endDate, badgesBelow = false, showText = true }: Props) {
+export function ItemRow({ item, showCategories = true, hideCategory, compact = false, endDate, badgesBelow = false, showText = true, meta }: Props) {
   const categories = useStore((s) => s.categories);
   const setStatus = useStore((s) => s.setStatus);
   const openEditor = useStore((s) => s.openEditor);
@@ -68,12 +71,23 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
     <button
       type="button"
       onClick={() => openEditor(item.id)}
-      className={badgesBelow ? "block w-full text-left" : "min-w-0 flex-1 text-left max-md:basis-20"}
+      className={badgesBelow ? "block w-full text-left" : `min-w-0 flex-1 text-left max-md:basis-20 ${meta ? "-my-1 py-1" : ""}`}
       title="Edit"
     >
       <p className={`text-sm break-words ${done ? "text-faint line-through" : "text-title"}`}>{title}</p>
       {!compact && showText && snippet && item.title && <p className="mt-0.5 truncate text-xs text-caption">{snippet}</p>}
-      {!compact && (dueDate || badges.length > 0 || item.checklist.length > 0) && (
+      {meta && (
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-caption">
+          {badges.map((c) => (
+            <span key={c.slug} className="inline-flex items-center gap-1.5">
+              <CategoryIcon category={c} size="xs" />
+              {c.name}
+            </span>
+          ))}
+          {meta === "date" && dueDate && <span className={overdue ? "font-medium text-danger" : ""}>{formatDueLabel(dueDate)}</span>}
+        </span>
+      )}
+      {!compact && !meta && (dueDate || badges.length > 0 || item.checklist.length > 0) && (
         <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
           {dueDate && (
             <span className={`text-xs ${overdue ? "font-medium text-danger" : "text-caption"}`}>

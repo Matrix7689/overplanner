@@ -16,8 +16,11 @@ import type {
   UpdateItemInput,
 } from "../../shared/types";
 import { api, onContact, UnconfirmedError } from "../lib/api";
+import { toastError } from "../lib/toasts";
 
 type LoadStatus = "loading" | "ready" | "error";
+
+type OnError = (message: string) => void;
 
 type State = {
   status: LoadStatus;
@@ -26,8 +29,6 @@ type State = {
   // screen were read. Cleared by the next refresh that works.
   unreachable: boolean;
   itemsAt: number | null;
-  // Last failed save, shown as a dismissible banner.
-  notice: string | null;
 
   categories: CategoryDef[];
   items: Item[]; // open and done items, newest first. Deleted items are never loaded.
@@ -40,18 +41,18 @@ type State = {
   refreshBackup: () => Promise<void>;
   refreshItems: () => Promise<void>;
   forceBackup: () => Promise<void>;
-  dismissNotice: () => void;
 
   // The item open in the editor, if any.
   editingId: string | null;
   openEditor: (id: string) => void;
   closeEditor: () => void;
 
-  // Mutations return null when the server rejects them (the notice says why).
-  addItem: (input: CreateItemInput) => Promise<Item | null>;
-  updateItem: (id: string, patch: UpdateItemInput) => Promise<Item | null>;
+  // Mutations return null when the server rejects them. The reason goes to
+  // `onError`, for a form that shows it itself, or else to a toast.
+  addItem: (input: CreateItemInput, onError?: OnError) => Promise<Item | null>;
+  updateItem: (id: string, patch: UpdateItemInput, onError?: OnError) => Promise<Item | null>;
   // Whether it was saved.
-  setStatus: (id: string, status: ItemStatus) => Promise<boolean>;
+  setStatus: (id: string, status: ItemStatus, onError?: OnError) => Promise<boolean>;
   setCategories: (id: string, categories: string[]) => Promise<void>;
   updateSettings: (patch: SettingsPatch) => void;
   setTheme: (theme: Theme) => void;
@@ -71,13 +72,8 @@ let pendingSettings: SettingsPatch = {};
 let settingsTimer: ReturnType<typeof setTimeout> | undefined;
 
 export const useStore = create<State>()((set, get) => {
-  const fail = (action: string, err: unknown) => {
-    if (err instanceof UnconfirmedError) {
-      set({ notice: err.message });
-      return;
-    }
-    set({ notice: `Couldn't ${action}: ${err instanceof Error ? err.message : String(err)}` });
-  };
+  const fail = (action: string, err: unknown, onError: OnError = toastError) =>
+    onError(err instanceof UnconfirmedError ? err.message : `Couldn't ${action}: ${err instanceof Error ? err.message : String(err)}`);
 
   const replaceItem = (item: Item) => set((s) => ({ items: s.items.map((it) => (it.id === item.id ? item : it)) }));
 
@@ -86,7 +82,6 @@ export const useStore = create<State>()((set, get) => {
     loadError: null,
     unreachable: false,
     itemsAt: null,
-    notice: null,
     categories: [],
     items: [],
     settings: DEFAULT_SETTINGS,
@@ -200,42 +195,41 @@ export const useStore = create<State>()((set, get) => {
       }
     },
 
-    dismissNotice: () => set({ notice: null }),
-
-    addItem: async (input) => {
+    addItem: async (input, onError) => {
       try {
         const item = await api.createItem(input);
-        set((s) => ({ items: [item, ...s.items] }));
+        // Already there when an earlier try did reach the PC.
+        set((s) => ({ items: [item, ...s.items.filter((it) => it.id !== item.id)] }));
         return item;
       } catch (err) {
-        fail("add the item", err);
+        fail("add the item", err, onError);
         return null;
       }
     },
 
-    updateItem: async (id, patch) => {
+    updateItem: async (id, patch, onError) => {
       try {
         const item = await api.updateItem(id, patch);
         replaceItem(item);
         return item;
       } catch (err) {
-        fail("save the item", err);
+        fail("save the item", err, onError);
         return null;
       }
     },
 
-    setStatus: async (id, status) => {
+    setStatus: async (id, status, onError) => {
       if (status === "deleted") {
         try {
           await api.deleteItem(id);
-          set((s) => ({ items: s.items.filter((it) => it.id !== id) }));
+          set((s) => ({ items: s.items.filter((it) => it.id !== id), editingId: s.editingId === id ? null : s.editingId }));
           return true;
         } catch (err) {
-          fail("delete the item", err);
+          fail("delete the item", err, onError);
           return false;
         }
       }
-      return (await get().updateItem(id, { status })) !== null;
+      return (await get().updateItem(id, { status }, onError)) !== null;
     },
 
     setCategories: async (id, categories) => {
@@ -263,7 +257,7 @@ export const useStore = create<State>()((set, get) => {
           try {
             set({ settings: await api.settings() });
           } catch {
-            // Keep the local values; the notice already explains.
+            // Keep the local values; the toast already explains.
           }
         }
       }, SETTINGS_SAVE_DELAY_MS);

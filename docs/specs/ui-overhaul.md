@@ -172,6 +172,8 @@ Set `intro={false}`, or every number would spin on each visit to the page. It ro
 
 ### 5.3 Toasts
 
+Built with the phone view, in 0.27.0. Undo toasts come in 0.28.0.
+
 One region, bottom right on desktop and bottom centre on phones, above the safe area. Up to three toasts.
 
 | Kind | Stays for | Announced as |
@@ -518,12 +520,11 @@ Every phase ends with: typecheck and tests pass, size within budget, the matrix 
 
 ### Phase 3: cards, sidebar and Results (0.31.0)
 
-`SpotlightCard`, `Counter`, `LatticeLoader`, `StatusMark`, error toasts, `ActivityRibbon` at 14 days, lazy pages.
+`SpotlightCard`, `Counter`, `LatticeLoader`, `StatusMark`, `ActivityRibbon` at 14 days, lazy pages.
 
 - [ ] Dragging cards works by mouse and long-press, with no glow during the drag.
 - [ ] With the page left alone for over 60 seconds, a refresh replays no animation, and a performance recording shows no repeated animation frames.
 - [ ] Sidebar links, counts, current page, folding, icons-only mode and Add behave as before.
-- [ ] An error toast stays until dismissed and is announced.
 
 ### Phase 4: features (0.32.0)
 
