@@ -62,7 +62,7 @@ const nearestSlot = (slots: Slot[], x: number) => {
   return slots.reduce((best, s, i) => (distance(s) < distance(slots[best]) ? i : best), 0);
 };
 
-const CELL = "inline-flex h-6 min-w-9 max-md:h-9 max-md:min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap";
+const CELL = "inline-flex h-6 min-w-9 max-md:h-9 max-md:min-w-11 items-center justify-center gap-1.5 rounded-lg px-2.5 max-md:px-[min(0.625rem,2.8vw)] text-xs font-medium whitespace-nowrap";
 
 export function RubberSegment({ items, value, onChange, label, trackColor, thumbColor, textColor, activeTextColor, className = "" }: Props) {
   const index = Math.max(0, items.findIndex((item) => item.value === value));

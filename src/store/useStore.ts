@@ -18,6 +18,7 @@ import type {
 } from "../../shared/types";
 import { api, onContact, UnconfirmedError } from "../lib/api";
 import { putBack, withoutHidden } from "../lib/pendingDeletes";
+import { mergeSettings } from "../lib/settings";
 import { endUndo, toastError, toastUndo } from "../lib/toasts";
 
 type LoadStatus = "loading" | "ready" | "error";
@@ -76,12 +77,46 @@ const SETTINGS_SAVE_DELAY_MS = 400;
 
 let pendingSettings: SettingsPatch = {};
 let settingsTimer: ReturnType<typeof setTimeout> | undefined;
+let savingSettings = false;
+let savedSettings = DEFAULT_SETTINGS; // the server's latest answer
+
+// Two quick changes (say, fold a section then collapse the sidebar) are saved together.
+const mergePatches = (a: SettingsPatch, b: SettingsPatch): SettingsPatch => ({ ...a, ...b, ...((a.ui || b.ui) && { ui: { ...a.ui, ...b.ui } }) });
 
 export const useStore = create<State>()((set, get) => {
   const fail = (action: string, err: unknown, onError: OnError = toastError) =>
     onError(err instanceof UnconfirmedError ? err.message : `Couldn't ${action}: ${err instanceof Error ? err.message : String(err)}`);
 
   const replaceItem = (item: Item) => set((s) => ({ items: s.items.map((it) => (it.id === item.id ? item : it)) }));
+
+  // What the server has, with any change since then that isn't sent yet.
+  const showSaved = (settings: Settings) => {
+    savedSettings = settings;
+    set({ settings: mergeSettings(settings, pendingSettings) });
+  };
+
+  // One at a time, so an older answer can't replace a newer choice.
+  const saveSettings = async () => {
+    if (savingSettings) return;
+    savingSettings = true;
+    const toSave = pendingSettings;
+    pendingSettings = {};
+    try {
+      showSaved(await api.updateSettings(toSave));
+      // The backup folder and retention live in settings.
+      if ("backupPath" in toSave || "backupKeep" in toSave) void get().refreshBackup();
+    } catch (err) {
+      fail("save settings", err);
+      showSaved(savedSettings);
+      // It may have been saved without the answer arriving.
+      await api.settings().then(showSaved, () => {});
+    }
+    savingSettings = false;
+    if (Object.keys(pendingSettings).length > 0) {
+      clearTimeout(settingsTimer);
+      settingsTimer = setTimeout(() => void saveSettings(), SETTINGS_SAVE_DELAY_MS);
+    }
+  };
 
   return {
     status: "loading",
@@ -105,7 +140,8 @@ export const useStore = create<State>()((set, get) => {
       for (let attempt = 1; ; attempt++) {
         try {
           const [categories, items, settings] = await Promise.all([api.categories(), api.items(), api.settings()]);
-          set({ status: "ready", loadError: null, unreachable: false, itemsAt: Date.now(), categories, items: withoutHidden(items, get().hidden), settings });
+          showSaved(settings);
+          set({ status: "ready", loadError: null, unreachable: false, itemsAt: Date.now(), categories, items: withoutHidden(items, get().hidden) });
           void get().refreshClassifier();
           void get().refreshBackup();
           return;
@@ -278,28 +314,10 @@ export const useStore = create<State>()((set, get) => {
     // Applied locally at once and saved after a short pause, so dragging a
     // slider doesn't write settings.json on every step.
     updateSettings: (patch) => {
-      set((s) => ({ settings: { ...s.settings, ...patch, ui: { ...s.settings.ui, ...patch.ui } } }));
-      // Merge `ui` key by key so two quick changes (say, fold a section then
-      // collapse the sidebar) are saved together.
-      pendingSettings = { ...pendingSettings, ...patch, ui: patch.ui ? { ...pendingSettings.ui, ...patch.ui } : pendingSettings.ui };
-      if (!pendingSettings.ui) delete pendingSettings.ui;
+      set((s) => ({ settings: mergeSettings(s.settings, patch) }));
+      pendingSettings = mergePatches(pendingSettings, patch);
       clearTimeout(settingsTimer);
-      settingsTimer = setTimeout(async () => {
-        const toSave = pendingSettings;
-        pendingSettings = {};
-        try {
-          set({ settings: await api.updateSettings(toSave) });
-          // The backup folder and retention live in settings.
-          if ("backupPath" in toSave || "backupKeep" in toSave) void get().refreshBackup();
-        } catch (err) {
-          fail("save settings", err);
-          try {
-            set({ settings: await api.settings() });
-          } catch {
-            // Keep the local values; the toast already explains.
-          }
-        }
-      }, SETTINGS_SAVE_DELAY_MS);
+      settingsTimer = setTimeout(() => void saveSettings(), SETTINGS_SAVE_DELAY_MS);
     },
   };
 });

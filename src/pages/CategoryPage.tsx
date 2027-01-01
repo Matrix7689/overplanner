@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { isNote, isTask, type Item, type Note } from "../../shared/types";
@@ -10,6 +11,7 @@ import { QuickAdd } from "../components/QuickAdd";
 import { usePhone } from "../lib/usePhone";
 import { inCategories, useStore, withDescendants } from "../store/useStore";
 import { Branches } from "../ui/Branches";
+import { Button } from "../ui/Button";
 import { NotFoundPage } from "./NotFoundPage";
 
 export function CategoryPage() {
@@ -62,7 +64,7 @@ export function CategoryPage() {
             aria-label="Change icon"
             title="Change icon"
             onClick={() => setPickingIcon(true)}
-            className="flex rounded-xl transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:brightness-125"
+            className="flex rounded-xl transition-[filter] max-md:-m-0.5 max-md:p-0.5 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:brightness-125"
           >
             <CategoryIcon category={category} size="lg" />
           </button>
@@ -72,7 +74,7 @@ export function CategoryPage() {
           <>
             {parent && (
               <>
-                <Link to={`/category/${parent.slug}`} className="underline hover:text-title">
+                <Link to={`/category/${parent.slug}`} className="underline hover:text-title max-md:-my-3 max-md:inline-block max-md:py-3">
                   {parent.name}
                 </Link>
                 {" · "}
@@ -97,7 +99,7 @@ export function CategoryPage() {
                   <Link
                     to={`/category/${c.slug}`}
                     data-branch
-                    className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm hover:bg-soft"
+                    className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm hover:bg-soft max-md:min-h-11"
                   >
                     <CategoryIcon category={c} />
                     {c.name}
@@ -136,9 +138,10 @@ export function CategoryPage() {
       )}
 
       {done.length > 0 && (
-        <details className="mt-6">
-          <summary className="cursor-pointer text-sm text-caption select-none hover:text-title">
+        <details className="group/done mt-6">
+          <summary className="cursor-pointer text-sm text-caption select-none hover:text-title max-md:flex max-md:min-h-12 max-md:items-center max-md:justify-between max-md:rounded-2xl max-md:border max-md:border-line max-md:bg-card max-md:px-4 max-md:text-body">
             Done ({done.length})
+            <ChevronDown className="size-4.5 transition-transform group-open/done:rotate-180 md:hidden" aria-hidden />
           </summary>
           <div className="mt-2 card-shadow rounded-2xl border border-line bg-card px-4">
             <ItemList items={done} hideCategory={category.slug} compact={isList} />
@@ -150,7 +153,7 @@ export function CategoryPage() {
         <section id="notes" className="mt-8">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-medium text-caption">Notes ({notes.length})</h2>
-            {archived.length > 0 && (
+            {archived.length > 0 && !phone && (
               <button
                 type="button"
                 onClick={() => setShowArchived((v) => !v)}
@@ -161,6 +164,11 @@ export function CategoryPage() {
             )}
           </div>
           <NoteGrid notes={showArchived ? [...notes, ...archived] : notes} />
+          {archived.length > 0 && phone && (
+            <Button variant="outlined" onClick={() => setShowArchived((v) => !v)} className="mt-2 w-full">
+              {showArchived ? "Hide archived" : `Show archived (${archived.length})`}
+            </Button>
+          )}
         </section>
       )}
     </>
@@ -173,7 +181,7 @@ function NoteGrid({ notes }: { notes: Note[] }) {
     <PinnedGroups
       items={notes}
       render={(group) => (
-        <div className="columns-1 gap-4 sm:columns-2 xl:columns-3">
+        <div className="columns-1 gap-4 md:columns-2 xl:columns-3">
           {group.map((n) => (
             <NoteCard key={n.id} note={n} />
           ))}
@@ -206,5 +214,5 @@ function PinnedGroups<T extends Item>({ items, render }: { items: T[]; render: (
 }
 
 function GroupLabel({ children }: { children: ReactNode }) {
-  return <p className="mb-1.5 px-1 text-[11px] font-medium tracking-wide text-faint uppercase">{children}</p>;
+  return <p className="mb-1.5 px-1 text-[11px] font-medium max-md:text-xs tracking-wide text-faint uppercase">{children}</p>;
 }

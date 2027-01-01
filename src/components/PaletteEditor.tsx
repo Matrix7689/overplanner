@@ -81,15 +81,15 @@ export function PaletteEditor() {
         {PALETTE_SLOTS.map(({ key, label, light, dark }) => {
           const invalid = normalizeHex(draft[key]) === null;
           return (
-            <div key={key} className="flex items-center gap-3">
+            <div key={key} className="flex items-center gap-3 max-md:flex-wrap">
               <input
                 type="color"
                 aria-label={`${label} color picker`}
                 value={preview[key]}
                 onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
-                className="size-9 shrink-0 cursor-pointer rounded-lg border border-line bg-transparent p-0.5 [&::-webkit-color-swatch]:rounded-md [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+                className="size-9 shrink-0 cursor-pointer max-md:size-11 rounded-lg border border-line bg-transparent p-0.5 [&::-webkit-color-swatch]:rounded-md [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
               />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 max-md:-order-1 max-md:basis-full">
                 <p className="text-sm font-medium text-title">{label}</p>
                 <p className="text-xs leading-tight text-caption">
                   <span className="font-medium text-body">Light mode:</span> {light}
@@ -108,7 +108,7 @@ export function PaletteEditor() {
                 autoComplete="off"
                 onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
                 onBlur={() => !invalid && setDraft((d) => ({ ...d, [key]: normalizeHex(d[key])! }))}
-                className={`w-24 shrink-0 rounded-lg border bg-transparent px-2.5 py-1.5 font-mono text-sm text-title uppercase outline-none ${
+                className={`w-24 shrink-0 rounded-lg border bg-transparent px-2.5 py-1.5 max-md:h-11 max-md:w-28 font-mono text-sm text-title uppercase outline-none ${
                   invalid ? "border-danger" : "border-line focus:border-accent"
                 }`}
               />
@@ -174,7 +174,7 @@ function Preview({ palette, mode }: { palette: Palette; mode: "light" | "dark" }
       </div>
 
       <div className="min-w-0 flex-1 space-y-2 p-3">
-        <p className="text-[11px] font-semibold tracking-wide text-caption uppercase">{mode} mode</p>
+        <p className="text-[11px] font-semibold max-md:text-xs tracking-wide text-caption uppercase">{mode} mode</p>
         <p className="text-base font-bold text-title">9:30 AM</p>
         <div className="card-shadow space-y-2 rounded-xl border border-line bg-card p-2.5">
           <div className="flex items-center gap-2 text-xs text-body">
@@ -193,7 +193,7 @@ function Preview({ palette, mode }: { palette: Palette; mode: "light" | "dark" }
             <Button size="xs" variant="outlined">
               Cancel
             </Button>
-            <span className="rounded-full bg-soft px-2 py-0.5 text-[11px] text-body">Chip</span>
+            <span className="rounded-full bg-soft px-2 py-0.5 text-[11px] text-body max-md:text-xs">Chip</span>
           </div>
         </div>
       </div>

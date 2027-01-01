@@ -46,7 +46,7 @@ export function IconPicker({ value, suggested, onPick, onUseSuggested, disabled 
   return (
     <div className="rounded-xl border border-line">
       <div className="flex flex-wrap items-center gap-2 border-b border-line p-2">
-        <label className="flex min-w-40 flex-1 items-center gap-2 rounded-lg border border-line px-2.5 focus-within:border-accent">
+        <label className="flex min-w-40 flex-1 max-md:min-w-[min(100%,10rem)] items-center gap-2 rounded-lg border border-line px-2.5 focus-within:border-accent">
           <Search className="size-4 shrink-0 text-caption" aria-hidden />
           <input
             type="search"
@@ -62,10 +62,10 @@ export function IconPicker({ value, suggested, onPick, onUseSuggested, disabled 
                 grid.current?.querySelector<HTMLButtonElement>("[tabindex='0']")?.focus();
               }
             }}
-            className="w-full min-w-0 bg-transparent py-1.5 text-sm text-title outline-none placeholder:text-faint"
+            className="w-full min-w-0 bg-transparent py-1.5 text-sm max-md:h-11 text-title outline-none placeholder:text-faint"
           />
         </label>
-        <Button variant="soft" size="sm" onClick={onUseSuggested} disabled={disabled}>
+        <Button variant="soft" size="sm" onClick={onUseSuggested} disabled={disabled} className="max-md:h-auto max-md:min-h-11 max-md:max-w-full max-md:shrink max-md:whitespace-normal">
           <Sparkles className="size-3.5" />
           Use suggested
           <Suggested className="size-4" role="img" aria-label={iconLabel(suggested)} />
@@ -75,7 +75,7 @@ export function IconPicker({ value, suggested, onPick, onUseSuggested, disabled 
       {groups.length === 0 ? (
         <p className="px-3 py-6 text-center text-sm text-caption" role="status">
           No icon matches “{query.trim()}”.{" "}
-          <button type="button" onClick={() => setQuery("")} className="underline hover:text-title">
+          <button type="button" onClick={() => setQuery("")} className="underline hover:text-title max-md:py-3">
             Clear search
           </button>
         </p>
@@ -83,7 +83,7 @@ export function IconPicker({ value, suggested, onPick, onUseSuggested, disabled 
         <div ref={grid} role="listbox" aria-label="Icons" onKeyDown={move} className="relative max-h-64 overflow-y-auto p-2">
           {groups.map((g) => (
             <div key={g.label} role="group" aria-label={g.label}>
-              <p className="px-1 pt-1.5 pb-1 text-[11px] font-medium tracking-wide text-faint uppercase" aria-hidden>
+              <p className="px-1 pt-1.5 pb-1 text-[11px] font-medium max-md:text-xs tracking-wide text-faint uppercase" aria-hidden>
                 {g.label}
               </p>
               <div className="flex flex-wrap gap-0.5" role="presentation">
@@ -170,7 +170,7 @@ export function IconPickerDialog({ category, onClose }: { category: CategoryDef;
             <Dialog.Title className="min-w-0 flex-1 truncate text-base font-semibold text-title">Icon for {category.name}</Dialog.Title>
             <Dialog.Close
               aria-label="Close"
-              className="rounded-lg bg-line p-2 text-title transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:brightness-125"
+              className="rounded-lg bg-line p-2 text-title max-md:flex max-md:size-11 max-md:items-center max-md:justify-center transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:brightness-125"
             >
               <X className="size-4" />
             </Dialog.Close>

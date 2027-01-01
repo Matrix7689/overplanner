@@ -1,4 +1,4 @@
-import { ChevronRight, CloudUpload, Plus, Search, Settings, SlidersHorizontal, TrendingUp, X, type LucideIcon } from "lucide-react";
+import { CloudUpload, Plus, Search, Settings, SlidersHorizontal, TrendingUp, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router";
 import { isNote, type CategoryDef, type Item } from "../../shared/types";
@@ -11,6 +11,7 @@ import { FILTER_KEYS, useItemSearch } from "../lib/useItemSearch";
 import { useStore } from "../store/useStore";
 import { Button } from "../ui/Button";
 import { FilterSheet } from "./FilterSheet";
+import { Glyph, LinkRow, List } from "./List";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent";
 const PAUSE_MS = 150;
@@ -252,33 +253,11 @@ function Everything() {
   );
 }
 
-const Glyph = ({ icon: Icon }: { icon: LucideIcon }) => <Icon className="mx-1 size-5 shrink-0 text-caption" aria-hidden />;
-
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
       <h2 className="mb-1.5 px-1 text-sm font-semibold text-caption">{title}</h2>
       {children}
     </section>
-  );
-}
-
-const List = ({ children }: { children: ReactNode }) => (
-  <ul className="card-shadow divide-y divide-line rounded-2xl border border-line bg-card">{children}</ul>
-);
-
-function LinkRow({ to, icon, title, detail, end }: { to: string; icon?: ReactNode; title: string; detail?: string; end?: ReactNode }) {
-  return (
-    <li>
-      <Link to={to} className={`flex min-h-13 items-center gap-3 rounded-2xl px-3 py-2 ${FOCUS}`}>
-        {icon}
-        <span className="min-w-0 flex-1">
-          <span className="block text-base leading-5 text-title">{title}</span>
-          {detail && <span className="block text-[0.8125rem] leading-4.5 text-caption">{detail}</span>}
-        </span>
-        {end && <span className="shrink-0 text-sm">{end}</span>}
-        <ChevronRight className="size-4.5 shrink-0 text-caption" aria-hidden />
-      </Link>
-    </li>
   );
 }

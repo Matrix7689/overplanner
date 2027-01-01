@@ -1,6 +1,6 @@
 # Phone view
 
-- **Status:** approved on 2026-12-31. Phase 1 is built and live since 2026-12-31. The user tried it and confirmed that it works. Phase 2 is live since 2026-12-31, and the user confirmed that it works too. Phase 3 is live since 2026-12-31, and the user confirmed that it works on their phone.
+- **Status:** approved on 2026-12-31. Phase 1 is built and live since 2026-12-31. The user tried it and confirmed that it works. Phase 2 is live since 2026-12-31, and the user confirmed that it works too. Phase 3 is live since 2026-12-31, and the user confirmed that it works on their phone. Phase 4 is live since 2026-12-31, and the user confirmed that it works.
 - **Written:** 2026-12-31, against Overplanner 0.25.3 (`c809ca7`).
 - **Design:** `overplanner-mobile-screens.png` (not in the repository). Its tasks are demo data and its colours are the Midnight preset.
 - **Ships as:** five releases, 0.26.0 to 0.30.0. Each works without the next.
@@ -51,7 +51,7 @@ The code wins in each case.
 | Path | Holds |
 |---|---|
 | `src/phone/PhoneApp.tsx` | The phone frame: message area, scrolling page, bottom bar, open sheets |
-| `src/phone/BottomBar.tsx`, `Home.tsx`, `Agenda.tsx`, `Inbox.tsx`, `Browse.tsx`, `SettingsList.tsx` | One per screen |
+| `src/phone/BottomBar.tsx`, `Home.tsx`, `Agenda.tsx`, `Inbox.tsx`, `Browse.tsx`, `Settings.tsx` | One per screen |
 | `src/phone/AddSheet.tsx`, `EditScreen.tsx`, `CategorySheet.tsx`, `Sheet.tsx` | Things that open over a screen |
 | `src/phone/PhoneItemRow.tsx` | A task or note row with swiping |
 | `src/phone/useBackLayer.ts`, `useKeyboard.ts`, `useScrollMemory.ts` | Back, keyboard and scroll position |
@@ -525,10 +525,10 @@ View switch, loading, bottom bar, Back, scroll memory, Home, Browse, unreachable
 
 ### Phase 4: Settings and the remaining pages (0.29.0)
 
-- [ ] Every setting except the Dashboard layout can be changed on the phone.
-- [ ] Each `/settings#…` link opens its section, and Back goes to the list, then the page before.
-- [ ] The wide Settings page is unchanged after the split.
-- [ ] Notes show on the category page, and can be pinned and archived.
+- [x] Every setting except the Dashboard layout can be changed on the phone.
+- [x] Each `/settings#…` link opens its section, and Back goes to the list, then the page before.
+- [x] The wide Settings page is unchanged after the split.
+- [x] Notes show on the category page, and can be pinned and archived.
 
 ### Phase 5: home screen install (0.30.0)
 

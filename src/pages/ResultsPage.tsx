@@ -3,6 +3,7 @@ import { isTask } from "../../shared/types";
 import { CategoryPie, percent, type CategoryCount } from "../components/CategoryPie";
 import { PageHeader } from "../components/PageHeader";
 import { addDays, startOfWeek, toLocalISODate } from "../lib/dates";
+import { usePhone } from "../lib/usePhone";
 import { useStore } from "../store/useStore";
 
 const DAYS = 14;
@@ -49,7 +50,7 @@ export function ResultsPage() {
     <>
       <PageHeader title="Results" subtitle="Progress from completed tasks." />
 
-      <div className="mb-8 grid grid-cols-2 gap-3">
+      <div className="mb-8 grid grid-cols-2 gap-3 max-md:mb-4 max-md:grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]">
         <Stat label="Completed this week" value={stats.thisWeek} />
         <Stat label="Completed all time" value={stats.total} />
       </div>
@@ -58,14 +59,14 @@ export function ResultsPage() {
         <h2 className="mb-4 text-sm font-semibold text-title">Last {DAYS} days</h2>
         <div className="flex h-32 gap-1.5">
           {stats.days.map((d) => (
-            <div key={d.key} className="flex flex-1 flex-col items-center gap-1" title={`${d.key}: ${d.count}`}>
+            <div key={d.key} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${d.key}: ${d.count}`}>
               <div className="flex w-full flex-1 items-end">
                 <div
                   className="w-full rounded-t bg-accent"
                   style={{ height: `${(d.count / maxDay) * 100}%`, minHeight: d.count ? 4 : 0 }}
                 />
               </div>
-              <span className="text-[10px] text-faint">{d.label}</span>
+              <span className="text-[10px] text-faint max-md:text-xs">{d.label}</span>
             </div>
           ))}
         </div>
@@ -85,6 +86,7 @@ export function ResultsPage() {
 
 // A pie and a bar chart that share one selection: hover to preview, click to keep it.
 function CategoryCharts({ rows }: { rows: CategoryCount[] }) {
+  const phone = usePhone();
   const [hovered, setHovered] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
   const activeSlug = hovered ?? pinned;
@@ -95,7 +97,7 @@ function CategoryCharts({ rows }: { rows: CategoryCount[] }) {
   const dim = (slug: string) => (activeSlug && activeSlug !== slug ? "opacity-35" : "");
 
   return (
-    <div className="grid items-start gap-6 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
+    <div className="grid items-start gap-6 max-md:grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
       <div className="mx-auto w-full max-w-[260px]">
         <CategoryPie rows={rows} activeSlug={activeSlug} onHover={setHovered} onSelect={toggle} />
         <p className="mt-3 text-center text-sm text-caption" aria-live="polite">
@@ -105,7 +107,7 @@ function CategoryCharts({ rows }: { rows: CategoryCount[] }) {
               {percent(active.count, sum)})
             </>
           ) : (
-            "Hover or tap a category"
+            phone ? "Tap a category" : "Hover or tap a category"
           )}
         </p>
       </div>
@@ -117,14 +119,14 @@ function CategoryCharts({ rows }: { rows: CategoryCount[] }) {
               type="button"
               aria-pressed={pinned === r.slug}
               aria-label={`${r.name}: ${r.count} completed, ${percent(r.count, sum)}`}
-              className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-1.5 py-1 text-left text-sm transition-opacity hover:bg-soft ${dim(r.slug)}`}
+              className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-1.5 py-1 text-left text-sm transition-opacity max-md:min-h-11 hover:bg-soft ${dim(r.slug)}`}
               onMouseEnter={() => setHovered(r.slug)}
               onMouseLeave={() => setHovered(null)}
               onFocus={() => setHovered(r.slug)}
               onBlur={() => setHovered(null)}
               onClick={() => toggle(r.slug)}
             >
-              <span className="w-28 shrink-0 truncate sm:w-40">{r.name}</span>
+              <span className="w-28 shrink-0 truncate max-md:max-w-[35%] sm:w-40">{r.name}</span>
               <span className="h-3 min-w-0 flex-1 rounded-full bg-soft">
                 <span
                   className="block h-3 rounded-full"

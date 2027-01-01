@@ -127,7 +127,7 @@ export function CategoryEditor({
             e.preventDefault(); // Escape closes the icons first, then the dialog
             closeIcons();
           }}
-          className="pop-shadow data-[state=open]:animate-content-show fixed inset-0 z-50 flex flex-col bg-surface md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[90vh] md:w-[calc(100vw-3rem)] md:max-w-xl md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border md:border-line"
+          className="pop-shadow data-[state=open]:animate-content-show fixed inset-0 z-50 flex flex-col bg-surface max-md:bottom-(--keyboard,0px) max-md:pt-[env(safe-area-inset-top)] md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[90vh] md:w-[calc(100vw-3rem)] md:max-w-xl md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border md:border-line"
         >
           <form onSubmit={(e) => void save(e)} className="flex min-h-0 flex-1 flex-col">
             <div className="flex items-center justify-between border-b border-line px-5 py-3">
@@ -138,7 +138,7 @@ export function CategoryEditor({
                 type="button"
                 aria-label="Close"
                 onClick={() => void requestClose()}
-                className="rounded-lg bg-line p-2 text-title transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:brightness-125"
+                className="rounded-lg bg-line p-2 text-title max-md:flex max-md:size-11 max-md:items-center max-md:justify-center transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:brightness-125"
               >
                 <X className="size-4" />
               </button>
@@ -161,13 +161,13 @@ export function CategoryEditor({
 
               <div className="flex flex-wrap gap-x-10 gap-y-4">
                 <Field label="Color">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 max-md:flex-wrap">
                     <input
                       type="color"
                       aria-label="Color picker"
                       value={hex ?? start.color}
                       onChange={(e) => setColor(e.target.value)}
-                      className="size-9 shrink-0 cursor-pointer rounded-lg border border-line bg-transparent p-0.5 [&::-webkit-color-swatch]:rounded-md [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+                      className="size-9 shrink-0 cursor-pointer max-md:size-11 rounded-lg border border-line bg-transparent p-0.5 [&::-webkit-color-swatch]:rounded-md [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
                     />
                     <input
                       aria-label="Color HEX code"
@@ -178,7 +178,7 @@ export function CategoryEditor({
                       autoComplete="off"
                       onChange={(e) => setColor(e.target.value)}
                       onBlur={() => hex && setColor(hex)}
-                      className={`w-28 rounded-lg border bg-transparent px-2.5 py-1.5 font-mono text-sm text-title uppercase outline-none ${
+                      className={`w-28 rounded-lg border bg-transparent px-2.5 py-1.5 max-md:h-11 font-mono text-sm text-title uppercase outline-none ${
                         hex ? "border-line focus:border-accent" : "border-danger"
                       }`}
                     />
@@ -186,7 +186,7 @@ export function CategoryEditor({
                 </Field>
 
                 <Field label="Icon">
-                  <div className="flex h-9 items-center gap-3">
+                  <div className="flex h-9 items-center max-md:h-11 gap-3">
                     <CategoryIcon category={{ icon, color: hex ?? start.color, kind: iconKind }} size="lg" />
                     <Button
                       ref={changeIcon}
@@ -258,7 +258,7 @@ export function CategoryEditor({
               </div>
             </div>
 
-            <div className="border-t border-line px-5 py-3">
+            <div className="border-t border-line px-5 py-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               {error && (
                 <p role="alert" className="mb-2 text-sm text-danger">
                   {error}

@@ -29,14 +29,14 @@ export function NoteCard({ note }: { note: Note }) {
       role="button"
       tabIndex={0}
       onClick={() => openEditor(note.id)}
-      onKeyDown={(e) => e.key === "Enter" && openEditor(note.id)}
+      onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && openEditor(note.id)}
       className={`group card-shadow mb-4 cursor-pointer break-inside-avoid rounded-2xl border border-line bg-card p-4 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/50 ${
         archived ? "opacity-60" : ""
       }`}
     >
       <div className="flex items-start gap-2">
         {note.title && <h3 className="min-w-0 flex-1 text-sm font-semibold break-words text-title">{note.title}</h3>}
-        <div className={`ml-auto flex shrink-0 gap-0.5 ${note.pinned ? "" : "md:opacity-0 md:group-hover:opacity-100"}`}>
+        <div className={`ml-auto flex shrink-0 gap-0.5 max-md:-mt-2.5 max-md:-mr-2.5 ${note.pinned ? "" : "md:opacity-0 md:group-hover:opacity-100"}`}>
           <IconButton
             label={note.pinned ? "Unpin" : "Pin"}
             onClick={stop(() => updateItem(note.id, { pinned: !note.pinned }))}
@@ -59,11 +59,11 @@ export function NoteCard({ note }: { note: Note }) {
       )}
 
       {shown.length > 0 && (
-        <ul className="mt-2 space-y-1">
+        <ul className="mt-2 space-y-1 max-md:space-y-0">
           {shown.map((entry) => (
-            <li key={entry.id} className="flex items-start gap-2 text-sm">
+            <li key={entry.id} className="flex items-start gap-2 text-sm max-md:min-h-11 max-md:items-center">
               <Checkbox
-                className="mt-0.5"
+                className="mt-0.5 max-md:mt-0"
                 checked={entry.checked}
                 onChange={() => void toggleEntry(entry.id)}
                 label={entry.checked ? "Uncheck" : "Check"}
@@ -91,7 +91,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: (e: 
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="rounded p-1 text-faint hover:bg-soft hover:text-body"
+      className="rounded p-1 text-faint hover:bg-soft hover:text-body max-md:flex max-md:size-11 max-md:items-center max-md:justify-center max-md:rounded-xl max-md:text-caption max-md:[&>svg]:size-5"
     >
       {children}
     </button>

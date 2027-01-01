@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.29.0 - 2026-12-31
+
+- Phones: Settings is a list with a page per section. Category pages and Results fit small screens, and notes have larger Pin and Archive buttons
+- Changing a setting on a slow connection no longer loses what you type in the meantime. If a setting can't be saved, it goes back to its saved value, also when your PC can't be reached
+- Pressing Enter on a note's Pin or Archive button no longer opens the note as well
+
 ## 0.28.0 - 2026-12-31
 
 - Undo for 6 seconds after completing, archiving, deleting, or filing from the Inbox, with a button or Ctrl+Z. Deleting a task or note no longer asks first

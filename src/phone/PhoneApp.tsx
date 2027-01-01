@@ -14,14 +14,15 @@ import { EditScreen, reopenEditor } from "./EditScreen";
 import { Home } from "./Home";
 import { Inbox } from "./Inbox";
 import { PhoneItemRow } from "./PhoneItemRow";
+import { Settings } from "./Settings";
 import { useKeyboard } from "./useKeyboard";
 import { useScrollMemory } from "./useScrollMemory";
 
 const TABS = ["/", "/calendar", "/inbox", "/search"];
 
 // The phone's frame: one scrolling page, the bottom bar, the Add sheet and the
-// editor. The four tabs are the phone's own; the other pages are shared with wide
-// screens.
+// editor. The four tabs and Settings are the phone's own; the other pages are
+// shared with wide screens.
 export function PhoneApp() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -103,6 +104,7 @@ function Page({ path, onAdd }: { path: string; onAdd: (category?: CategoryDef) =
   if (path === "/calendar") return <Agenda onAdd={() => onAdd()} />;
   if (path === "/inbox") return <Inbox />;
   if (path === "/search") return <Browse />;
+  if (path === "/settings") return <Settings />;
   return <Outlet />;
 }
 
