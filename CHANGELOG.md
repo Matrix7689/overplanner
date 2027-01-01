@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.0 - 2026-12-31
+
+- Phones: Overplanner can be added to the home screen, next to Capture, with its own icon
+- Phones: opening the app while your PC is off shows a page with Retry and a link to Capture, instead of the browser's error. It opens the app by itself when the connection is back
+
 ## 0.29.0 - 2026-12-31
 
 - Phones: Settings is a list with a page per section. Category pages and Results fit small screens, and notes have larger Pin and Archive buttons

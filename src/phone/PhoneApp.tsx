@@ -33,7 +33,7 @@ export function PhoneApp() {
   const keyboard = useKeyboard();
   const still = useReducedMotion();
   useScrollMemory(scroller, content);
-  useCaptureOffline(status === "ready");
+  useServiceWorkers(status === "ready");
   useReconnect();
   useEffect(reopenEditor, []);
 
@@ -174,13 +174,15 @@ function useReconnect() {
   }, []);
 }
 
-// Capture's own service worker keeps it opening with the PC off, but only after
-// a first visit. This stands in for that visit, so the links here always work.
-function useCaptureOffline(ready: boolean) {
+// The app's own shows "Can't reach your PC" when the PC is off (public/sw.js).
+// Capture's keeps it opening then, but only after a first visit: this stands in
+// for that visit, so the links here always work.
+function useServiceWorkers(ready: boolean) {
   useEffect(() => {
     if (!ready || !("serviceWorker" in navigator)) return;
     const timer = setTimeout(() => {
       navigator.serviceWorker.register("/capture/sw.js", { scope: "/capture/" }).catch(() => {});
+      if (import.meta.env.PROD) navigator.serviceWorker.register("/sw.js").catch(() => {});
     }, 3000);
     return () => clearTimeout(timer);
   }, [ready]);

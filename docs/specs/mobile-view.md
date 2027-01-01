@@ -1,6 +1,6 @@
 # Phone view
 
-- **Status:** approved on 2026-12-31. Phase 1 is built and live since 2026-12-31. The user tried it and confirmed that it works. Phase 2 is live since 2026-12-31, and the user confirmed that it works too. Phase 3 is live since 2026-12-31, and the user confirmed that it works on their phone. Phase 4 is live since 2026-12-31, and the user confirmed that it works.
+- **Status:** approved on 2026-12-31. Phase 1 is built and live since 2026-12-31. The user tried it and confirmed that it works. Phase 2 is live since 2026-12-31, and the user confirmed that it works too. Phase 3 is live since 2026-12-31, and the user confirmed that it works on their phone. Phase 4 is live since 2026-12-31, and the user confirmed that it works. Phase 5 is live since 2026-12-31. The user installed it on their phone and confirmed that it works there, also with the PC out of reach.
 - **Written:** 2026-12-31, against Overplanner 0.25.3 (`c809ca7`).
 - **Design:** `overplanner-mobile-screens.png` (not in the repository). Its tasks are demo data and its colours are the Midnight preset.
 - **Ships as:** five releases, 0.26.0 to 0.30.0. Each works without the next.
@@ -532,10 +532,10 @@ View switch, loading, bottom bar, Back, scroll memory, Home, Browse, unreachable
 
 ### Phase 5: home screen install (0.30.0)
 
-- [ ] Chrome reports the manifest as valid and installable, with no errors.
-- [ ] With the server stopped, opening the app shows our page. `/capture/` still opens its own.
-- [ ] The service worker stores nothing, and isn't registered on wide screens.
-- [ ] `public/capture/` has no changes.
+- [x] Chrome reports the manifest as valid and installable, with no errors.
+- [x] With the server stopped, opening the app shows our page. `/capture/` still opens its own.
+- [x] The service worker stores nothing, and isn't registered on wide screens.
+- [x] `public/capture/` has no changes.
 - [ ] The list in 9.4 is done on a real phone.
 
 ## 13. How to verify

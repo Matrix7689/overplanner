@@ -6,11 +6,13 @@ How Overplanner works, for anyone changing it or setting it up in detail. To ins
 
 Screens narrower than 48rem get a phone view (`src/phone/`) at the same address: a bottom bar with Home, Agenda, Add, Inbox and Browse. It uses the same data, theme and category order. Which category is open is kept in the browser, so it never changes the Dashboard on the PC. If the PC can't be reached, it says so and links to Capture.
 
+It can be installed on the home screen ([Phone capture](#phone-capture) has the steps). A service worker (`public/sw.js`) shows a "Can't reach your PC" page when the app is opened with the PC off. It stores nothing, so the full app itself doesn't work offline.
+
 ## Phone capture
 
 `/capture/` is a small separate app for the phone: a text box, a Task/Note switch and a list of what's waiting. It only ever sends items to the PC's Inbox (uncategorized, to be filed from the PC) and never downloads anything, so none of your other data is on the phone.
 
-It keeps working with the PC off. Items wait in a queue on the phone and are sent when the PC can be reached: when the app opens, every 30 seconds while it's open, with "Send now", and in the background on Android. Each item carries its own id, so a repeated send can't create a duplicate, and its capture time is kept.
+It keeps working with the PC off. Items wait in a queue on the phone and are sent when the PC can be reached: when the app opens, every 30 seconds while it's open, with "Send now", and in the background on Android (Chrome only). Each item carries its own id, so a repeated send can't create a duplicate, and its capture time is kept.
 
 Setting it up (phone and PC need the same Tailscale account):
 
@@ -22,9 +24,12 @@ Setting it up (phone and PC need the same Tailscale account):
    tailscale serve --bg 3030
    ```
 
-4. On the phone, open `https://<pc-name>.<tailnet>.ts.net/capture/` in Chrome and choose **Add to Home screen** (or **Install app**).
+4. On the phone, open `https://<pc-name>.<tailnet>.ts.net/capture/` in Chrome and choose **Add to Home screen** (or **Install app**). Use Chrome, because Firefox can't add it to Android's share menu.
+5. Install the full app the same way, after Capture, from the address without `/capture/`, in Chrome or Firefox.
 
-"Capture" then appears on the home screen and in Android's share menu. Shared items are saved as notes. The full app is at the same address without `/capture/`.
+"Capture" then appears on the home screen and in Android's share menu. Shared items are saved as notes.
+
+If you use one browser for both, add Capture first, or it may not be offered. If you then remove one of them, don't clear the site's data, or items waiting in Capture are lost.
 
 ## Environment
 

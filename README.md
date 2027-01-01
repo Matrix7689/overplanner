@@ -99,7 +99,7 @@ This starts Overplanner whenever you sign in to Windows and restarts it if it cr
 powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1
 ```
 
-### Add from your phone
+### Use it on your phone
 
 Your phone and computer connect privately through [Tailscale](https://tailscale.com), so nothing is exposed to the internet.
 
@@ -111,9 +111,10 @@ Your phone and computer connect privately through [Tailscale](https://tailscale.
    tailscale serve --bg 3030
    ```
 
-4. On your phone, open `https://<pc-name>.<tailnet>.ts.net/capture/` in Chrome and choose **Add to Home screen**.
+4. On your phone, open `https://<pc-name>.<tailnet>.ts.net/capture/` in Chrome and choose **Add to Home screen**. This is Capture: quick adding that works offline. Use Chrome, because Firefox can't add it to Android's share menu.
+5. Then open the same address without `/capture/`, in Chrome or Firefox, and add that too. This is the full app, and it needs your computer to be on.
 
-The full app is at the same address without `/capture/`.
+If you use one browser for both, add Capture first, or it may not be offered. If you then remove one of them, don't clear the site's data, or items waiting in Capture are lost.
 
 ### Back up your data
 
