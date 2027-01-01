@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Item, ItemQuery } from "../../shared/types";
 import { useStore } from "../store/useStore";
 import { api } from "./api";
+import { withoutHidden } from "./pendingDeletes";
 
 export const FILTER_KEYS = ["kind", "status", "category", "source", "dueFrom", "dueTo"] as const;
 
@@ -18,7 +19,9 @@ export const SOURCES: { value: string; label: string }[] = [
 export function useItemSearch(params: URLSearchParams, delay = 150) {
   // Re-run the search when items change (for example, one is marked done).
   const items = useStore((s) => s.items);
-  const [results, setResults] = useState<Item[] | null>(null);
+  const hidden = useStore((s) => s.hidden);
+  const [found, setResults] = useState<Item[] | null>(null);
+  const results = useMemo(() => found && withoutHidden(found, hidden), [found, hidden]);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 

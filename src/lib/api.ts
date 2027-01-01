@@ -117,7 +117,8 @@ export const api = {
   updateItem: (id: string, patch: UpdateItemInput) =>
     request<Item>(`/items/${encodeURIComponent(id)}`, json("PATCH", patch)),
 
-  deleteItem: (id: string) => request<void>(`/items/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  // keepalive: it may be sent while the page is closing.
+  deleteItem: (id: string) => request<void>(`/items/${encodeURIComponent(id)}`, { method: "DELETE", keepalive: true }),
 
   classify: (input: ClassifyRequest, signal?: AbortSignal) =>
     request<ClassifyResult>("/classify", { ...json("POST", input), signal }, input.jev === false ? KEYWORD_LIMIT_MS : 15_000),

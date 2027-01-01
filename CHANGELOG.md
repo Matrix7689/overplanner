@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.28.0 - 2026-12-31
+
+- Undo for 6 seconds after completing, archiving, deleting, or filing from the Inbox, with a button or Ctrl+Z. Deleting a task or note no longer asks first
+- Phones: swipe a task right to complete it, or left to pin or delete it. Notes in search and the Inbox are archived with a swipe right
+- Phones: task rows show only the checkbox and text, with a pin on pinned ones. Copy, Pin and Delete are in the editor
+
 ## 0.27.0 - 2026-12-31
 
 - Phones: a new Add sheet with due dates (Today, Tomorrow or any date). Closing it keeps what you typed, and trying again after a failed save never adds an item twice

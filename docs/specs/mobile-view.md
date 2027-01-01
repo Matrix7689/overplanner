@@ -1,6 +1,6 @@
 # Phone view
 
-- **Status:** approved on 2026-12-31. Phase 1 is built and live since 2026-12-31. The user tried it and confirmed that it works. Phase 2 is live since 2026-12-31, and the user confirmed that it works too.
+- **Status:** approved on 2026-12-31. Phase 1 is built and live since 2026-12-31. The user tried it and confirmed that it works. Phase 2 is live since 2026-12-31, and the user confirmed that it works too. Phase 3 is live since 2026-12-31, and the user confirmed that it works on their phone.
 - **Written:** 2026-12-31, against Overplanner 0.25.3 (`c809ca7`).
 - **Design:** `overplanner-mobile-screens.png` (not in the repository). Its tasks are demo data and its colours are the Midnight preset.
 - **Ships as:** five releases, 0.26.0 to 0.30.0. Each works without the next.
@@ -517,11 +517,11 @@ View switch, loading, bottom bar, Back, scroll memory, Home, Browse, unreachable
 
 ### Phase 3: Undo and swipe (0.28.0)
 
-- [ ] The checks for undo and swipe in phase 4 of `ui-overhaul.md` pass, except that swiping works on the phone's Home.
-- [ ] Pin, Copy and Delete can be reached without swiping.
-- [ ] Swiping and vertical scrolling don't disturb each other.
-- [ ] Undo works on wide screens in all three layouts.
-- [ ] Undoing a filed item returns it to the Inbox, on the phone and on wide screens, and adds nothing to `feedback.json`.
+- [x] The checks for undo and swipe in phase 4 of `ui-overhaul.md` pass, except that swiping works on the phone's Home.
+- [x] Pin, Copy and Delete can be reached without swiping.
+- [x] Swiping and vertical scrolling don't disturb each other.
+- [x] Undo works on wide screens in all three layouts.
+- [x] Undoing a filed item returns it to the Inbox, on the phone and on wide screens, and adds nothing to `feedback.json`.
 
 ### Phase 4: Settings and the remaining pages (0.29.0)
 

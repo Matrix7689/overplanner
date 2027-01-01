@@ -1,15 +1,14 @@
 import { ClipboardCheck, Copy, ListChecks, Pin, StickyNote, Trash2, X } from "lucide-react";
-import { useMemo } from "react";
+import { createContext, useContext, useMemo, type ComponentType } from "react";
 import { displayTitle, isNote, type Item } from "../../shared/types";
 import { COPY_LABELS, itemAsText, useCopy } from "../lib/clipboard";
 import { formatAddedLabel, formatDueLabel, isOverdue } from "../lib/dates";
 import { useStore } from "../store/useStore";
 import { Checkbox } from "../ui/Checkbox";
-import { confirmDialog } from "../ui/Confirm";
 import { CategoryBadge } from "./CategoryBadge";
 import { CategoryIcon } from "./CategoryIcon";
 
-type Props = {
+export type ItemRowProps = {
   item: Item;
   showCategories?: boolean;
   // Hide the badge for the category the list is already showing.
@@ -26,13 +25,20 @@ type Props = {
   meta?: "category" | "date";
 };
 
-// One row for a task or a note. Tasks get a done checkbox; notes get a note
-// icon. Clicking the text opens the editor.
-export function ItemRow({ item, showCategories = true, hideCategory, compact = false, endDate, badgesBelow = false, showText = true, meta }: Props) {
-  const categories = useStore((s) => s.categories);
+const isDone = (item: Item) => item.status === "done" || item.status === "archived";
+
+// The start of a row: a task's checkbox, or a note's icon.
+export function RowMark({ item, className }: { item: Item; className: string }) {
   const setStatus = useStore((s) => s.setStatus);
+  if (isNote(item)) return <StickyNote className={`${className} size-5 shrink-0 p-0.5 text-accent`} aria-label="Note" />;
+  const done = isDone(item);
+  return <Checkbox round className={className} checked={done} onChange={() => void setStatus(item.id, done ? "open" : "done")} label={done ? "Mark as open" : "Mark as done"} />;
+}
+
+// The title and what's under it. Clicking it opens the editor.
+export function RowText({ item, showCategories = true, hideCategory, compact = false, badgesBelow = false, showText = true, meta, className }: ItemRowProps & { className: string }) {
+  const categories = useStore((s) => s.categories);
   const openEditor = useStore((s) => s.openEditor);
-  const updateItem = useStore((s) => s.updateItem);
 
   const badges = useMemo(
     () =>
@@ -46,32 +52,18 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
   );
 
   const note = isNote(item);
-  const done = item.status === "done" || item.status === "archived";
+  const done = isDone(item);
   const dueDate = note ? null : item.dueDate;
   const overdue = !done && dueDate !== null && isOverdue(dueDate);
-  const endLabel = endDate === "added" ? formatAddedLabel(item.createdAt) : endDate === "due" && dueDate && formatDueLabel(dueDate);
   const snippet = note ? item.body : item.notes;
   const title = displayTitle(item);
   const checked = item.checklist.filter((e) => e.checked).length;
-
-  const { state: copyState, copy } = useCopy();
-
-  const toggle = () => setStatus(item.id, done ? "open" : "done");
-  const remove = async () => {
-    const ok = await confirmDialog({
-      title: `Delete "${title}"?`,
-      description: "This can't be undone.",
-      confirmLabel: "Delete",
-      danger: true,
-    });
-    if (ok) void setStatus(item.id, "deleted");
-  };
 
   const text = (
     <button
       type="button"
       onClick={() => openEditor(item.id)}
-      className={badgesBelow ? "block w-full text-left" : `min-w-0 flex-1 text-left max-md:basis-20 ${meta ? "-my-1 py-1" : ""}`}
+      className={badgesBelow ? "block w-full text-left" : `min-w-0 flex-1 text-left ${className}`}
       title="Edit"
     >
       <p className={`text-sm break-words ${done ? "text-faint line-through" : "text-title"}`}>{title}</p>
@@ -107,6 +99,37 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
       )}
     </button>
   );
+
+  if (!badgesBelow) return text;
+  return (
+    <div className={`min-w-0 flex-1 ${className}`}>
+      {text}
+      {badges.length > 0 && (
+        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+          {badges.map((c) => (
+            <CategoryBadge key={c.slug} category={c} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// One row for a task or a note. Tasks get a done checkbox; notes get a note
+// icon. Clicking the text opens the editor.
+export function ItemRow({ item, ...shown }: ItemRowProps) {
+  const { compact = false, endDate } = shown;
+  const deleteItem = useStore((s) => s.deleteItem);
+  const updateItem = useStore((s) => s.updateItem);
+
+  const note = isNote(item);
+  const done = isDone(item);
+  const dueDate = note ? null : item.dueDate;
+  const overdue = !done && dueDate !== null && isOverdue(dueDate);
+  const endLabel = endDate === "added" ? formatAddedLabel(item.createdAt) : endDate === "due" && dueDate && formatDueLabel(dueDate);
+  const snippet = note ? item.body : item.notes;
+
+  const { state: copyState, copy } = useCopy();
 
   // Buttons other than a pinned row's pin show on hover or keyboard focus.
   // Rows with an end date do this for the whole group instead, below.
@@ -147,7 +170,7 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
       </button>
       <button
         type="button"
-        onClick={() => void remove()}
+        onClick={() => deleteItem(item.id)}
         className={`rounded-lg p-1 text-faint transition-opacity hover:bg-soft hover:text-danger ${reveal}`}
         aria-label="Delete"
         title="Delete"
@@ -159,26 +182,8 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
 
   return (
     <li className={`group flex items-start gap-3 max-md:flex-wrap max-md:justify-end ${compact ? "py-1.5" : "py-2.5"}${endDate ? " @container" : ""}`}>
-      {note ? (
-        <StickyNote className="mt-0.5 size-5 shrink-0 p-0.5 text-accent" aria-label="Note" />
-      ) : (
-        <Checkbox round className="mt-0.5" checked={done} onChange={toggle} label={done ? "Mark as open" : "Mark as done"} />
-      )}
-
-      {badgesBelow ? (
-        <div className="min-w-0 flex-1 max-md:basis-20">
-          {text}
-          {badges.length > 0 && (
-            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              {badges.map((c) => (
-                <CategoryBadge key={c.slug} category={c} />
-              ))}
-            </div>
-          )}
-        </div>
-      ) : (
-        text
-      )}
+      <RowMark item={item} className="mt-0.5" />
+      <RowText item={item} {...shown} className="max-md:basis-20" />
 
       {endDate ? (
         // The date, then the buttons at the far right. With a mouse the buttons
@@ -222,11 +227,15 @@ export function ItemRow({ item, showCategories = true, hideCategory, compact = f
   );
 }
 
-export function ItemList({ items, ...rowProps }: { items: Item[] } & Omit<Props, "item">) {
+// Phones put their own row here, so the pages they share need no changes.
+export const RowContext = createContext<ComponentType<ItemRowProps>>(ItemRow);
+
+export function ItemList({ items, ...rowProps }: { items: Item[] } & Omit<ItemRowProps, "item">) {
+  const Row = useContext(RowContext);
   return (
     <ul className="divide-y divide-line">
       {items.map((it) => (
-        <ItemRow key={it.id} item={it} {...rowProps} />
+        <Row key={it.id} item={it} {...rowProps} />
       ))}
     </ul>
   );

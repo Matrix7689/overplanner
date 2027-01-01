@@ -1,8 +1,9 @@
 import { create } from "zustand";
-import { DEFAULT_SETTINGS, isCurrent } from "../../shared/types";
+import { DEFAULT_SETTINGS, displayTitle, isCurrent, isNote } from "../../shared/types";
 import type {
   BackupStatus,
   CategoryDef,
+  Classification,
   CreateCategoryInput,
   ClassifierStatus,
   CreateItemInput,
@@ -16,7 +17,8 @@ import type {
   UpdateItemInput,
 } from "../../shared/types";
 import { api, onContact, UnconfirmedError } from "../lib/api";
-import { toastError } from "../lib/toasts";
+import { putBack, withoutHidden } from "../lib/pendingDeletes";
+import { endUndo, toastError, toastUndo } from "../lib/toasts";
 
 type LoadStatus = "loading" | "ready" | "error";
 
@@ -32,6 +34,7 @@ type State = {
 
   categories: CategoryDef[];
   items: Item[]; // open and done items, newest first. Deleted items are never loaded.
+  hidden: string[]; // ids deleted here. The server hears of it when Undo is over
   settings: Settings;
   classifier: ClassifierStatus | null; // null until loaded or if unavailable
   backup: BackupStatus | null;
@@ -51,8 +54,11 @@ type State = {
   // `onError`, for a form that shows it itself, or else to a toast.
   addItem: (input: CreateItemInput, onError?: OnError) => Promise<Item | null>;
   updateItem: (id: string, patch: UpdateItemInput, onError?: OnError) => Promise<Item | null>;
-  // Whether it was saved.
-  setStatus: (id: string, status: ItemStatus, onError?: OnError) => Promise<boolean>;
+  // Whether it was saved. Done and archived can be undone for a moment.
+  setStatus: (id: string, status: Exclude<ItemStatus, "deleted">, onError?: OnError) => Promise<boolean>;
+  // Files an Inbox item, with Undo.
+  fileItem: (id: string, categories: string[], classification: Classification, onError?: OnError) => Promise<boolean>;
+  deleteItem: (id: string) => void;
   setCategories: (id: string, categories: string[]) => Promise<void>;
   updateSettings: (patch: SettingsPatch) => void;
   setTheme: (theme: Theme) => void;
@@ -84,6 +90,7 @@ export const useStore = create<State>()((set, get) => {
     itemsAt: null,
     categories: [],
     items: [],
+    hidden: [],
     settings: DEFAULT_SETTINGS,
     classifier: null,
     backup: null,
@@ -98,7 +105,7 @@ export const useStore = create<State>()((set, get) => {
       for (let attempt = 1; ; attempt++) {
         try {
           const [categories, items, settings] = await Promise.all([api.categories(), api.items(), api.settings()]);
-          set({ status: "ready", loadError: null, unreachable: false, itemsAt: Date.now(), categories, items, settings });
+          set({ status: "ready", loadError: null, unreachable: false, itemsAt: Date.now(), categories, items: withoutHidden(items, get().hidden), settings });
           void get().refreshClassifier();
           void get().refreshBackup();
           return;
@@ -169,7 +176,8 @@ export const useStore = create<State>()((set, get) => {
     // ignored: the next refresh tries again and what's on screen stays.
     refreshItems: async () => {
       try {
-        set({ items: await api.items(), itemsAt: Date.now(), unreachable: false });
+        const items = await api.items();
+        set({ items: withoutHidden(items, get().hidden), itemsAt: Date.now(), unreachable: false });
       } catch {
         // Keep the current list.
       }
@@ -211,6 +219,13 @@ export const useStore = create<State>()((set, get) => {
       try {
         const item = await api.updateItem(id, patch);
         replaceItem(item);
+        if (patch.status || patch.categories) endUndo(id);
+        if (patch.status === "done" || patch.status === "archived") {
+          toastUndo(`${patch.status === "done" ? "Completed" : "Archived"} “${displayTitle(item)}”`, {
+            key: id,
+            undo: () => void get().updateItem(id, { status: isNote(item) ? "active" : "open" }),
+          });
+        }
         return item;
       } catch (err) {
         fail("save the item", err, onError);
@@ -218,18 +233,42 @@ export const useStore = create<State>()((set, get) => {
       }
     },
 
-    setStatus: async (id, status, onError) => {
-      if (status === "deleted") {
-        try {
-          await api.deleteItem(id);
-          set((s) => ({ items: s.items.filter((it) => it.id !== id), editingId: s.editingId === id ? null : s.editingId }));
-          return true;
-        } catch (err) {
-          fail("delete the item", err, onError);
-          return false;
-        }
-      }
-      return (await get().updateItem(id, { status }, onError)) !== null;
+    setStatus: async (id, status, onError) => (await get().updateItem(id, { status }, onError)) !== null,
+
+    fileItem: async (id, slugs, classification, onError) => {
+      if (!(await get().updateItem(id, { categories: slugs, classification }, onError))) return false;
+      const name = get().categories.find((c) => c.slug === slugs[0])?.name ?? slugs[0];
+      toastUndo(`Moved to ${slugs.length === 1 ? name : `${slugs.length} categories`}`, {
+        key: id,
+        // Without its scores, or the server would learn "not this category".
+        undo: () => void get().updateItem(id, { categories: [], classification: { method: "manual", scores: {} } }),
+      });
+      return true;
+    },
+
+    // Gone from the screen at once. The server can't bring a deleted item back,
+    // so it's only told when Undo is over.
+    deleteItem: (id) => {
+      const item = get().items.find((it) => it.id === id);
+      if (!item) return;
+      const restore = () => {
+        set((s) => ({ hidden: s.hidden.filter((h) => h !== id), items: putBack(s.items, item) }));
+        void get().refreshItems(); // it may have changed meanwhile
+      };
+      set((s) => ({
+        hidden: [...s.hidden, id],
+        items: s.items.filter((it) => it.id !== id),
+        editingId: s.editingId === id ? null : s.editingId,
+      }));
+      toastUndo(`Deleted “${displayTitle(item)}”`, {
+        key: id,
+        undo: restore,
+        onEnd: () =>
+          void api.deleteItem(id).catch((err) => {
+            restore();
+            fail("delete the item", err);
+          }),
+      });
     },
 
     setCategories: async (id, categories) => {

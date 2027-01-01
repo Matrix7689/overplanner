@@ -172,7 +172,7 @@ Set `intro={false}`, or every number would spin on each visit to the page. It ro
 
 ### 5.3 Toasts
 
-Built with the phone view, in 0.27.0. Undo toasts come in 0.28.0.
+Built with the phone view, in 0.27.0, and Undo toasts in 0.28.0. They're dismissed with their button or Escape, not by swiping.
 
 One region, bottom right on desktop and bottom centre on phones, above the safe area. Up to three toasts.
 
@@ -311,11 +311,14 @@ New settings go in both `UiSchema` and `UiPatchSchema`, and in `DEFAULT_SETTINGS
 
 ### 7.1 Undo
 
+Built with the phone view, in 0.28.0.
+
 | Action | What happens | Undo |
 |---|---|---|
 | Complete a task | Saved at once | Sets it back to open |
 | Archive a note | Saved at once | Sets it back to active |
 | Delete either | Hidden at once. Sent to the server after 6 seconds | Shows it again. Nothing was sent |
+| File from the Inbox | Saved at once | Sends it back to the Inbox. See `mobile-view.md`, section 6.1 |
 | Untick, or unarchive | As today, no toast | Not offered: the server would write a new completion time |
 
 - **Why delete waits:** the server refuses to edit a deleted item, so there's nothing to undo once it's sent.
@@ -330,13 +333,15 @@ New settings go in both `UiSchema` and `UiPatchSchema`, and in `DEFAULT_SETTINGS
 
 ### 7.2 Swipe on phones
 
+Built with the phone view, in 0.28.0, as our own `src/phone/SwipeRow.tsx`.
+
 - **Right:** a full swipe completes the task. On a note, it archives.
 - **Left:** reveals Pin and Delete, which need a tap. A full left swipe does not delete.
-- **Where:** `ItemRow` on category pages, Inbox, Calendar, Search and the Agenda layout. Not in Grid or Compact, whose cards are draggable. Done tasks only offer Delete.
+- **Where:** `ItemRow` on category pages, Inbox, Agenda, Search and the phone's Home. Not in the wide Grid or Compact layouts, whose cards are draggable. Done tasks only offer Delete.
 - **Changes to the copy:** height follows the content, both directions, touch only, and pointer capture only after 10px of mostly sideways movement. Vertical scrolling always wins.
 - Swipes starting within 24px of the screen's edge are ignored, because phones use them for Back.
 - One row is open at a time. Scrolling, or tapping elsewhere, closes it.
-- Revealed buttons can't be reached by Tab or a screen reader. The existing buttons do the same jobs.
+- Revealed buttons can't be reached by Tab or a screen reader. The checkbox and the edit screen do the same jobs.
 - Reduced motion: the row follows the finger, then moves without a spring.
 
 ### 7.3 Celebrate completion
@@ -432,8 +437,6 @@ Any edit counts as touching a task, including a category being deleted, which up
 | 1 | `icon: string;` | `icon: string;            // Lucide icon name from shared/categoryIcons.ts, e.g. "dumbbell"` |
 | 2 | Styling row: "Tailwind CSS v4, with Radix UI components and recipes ported from Tailus UI (`src/ui/`), in a warm coffee palette" | "Tailwind CSS v4. Controls in `src/ui/` wrap adapted ReactBits components (`src/ui/reactbits/`) or Radix UI, with recipes ported from Tailus UI, in a warm coffee palette" |
 | 2 | "Tailwind CSS, Radix UI." in the Frontend line | "Tailwind CSS, Radix UI, ReactBits (copied source), Motion." |
-| 4 | Deleted items row: "Removed from storage after a 30-day holding period. No undo" | "Undo for 6 seconds, before the delete is sent. Then hidden, and removed from storage after a 30-day holding period" |
-| 4 | "Hidden everywhere and removed from storage 30 days after `deletedAt`. There is no undo." | "Undo is offered for 6 seconds before the delete is sent. After that it's hidden everywhere, can't be restored in the app, and is removed from storage 30 days after `deletedAt`." |
 | 4 | `/` route | Add: "`?view=review` opens the weekly review. Shows weekly goal progress when `ui.weeklyGoal` is set" |
 | 4 | "`/results` Progress from done items: completed this week, streaks, charts" | "`/results` Progress from done items: completed this week, weekly goal, current and best streak, a 14, 30 or 90 day chart (`?days=`), and completed tasks per category" |
 | 4 | "`/inbox` Uncategorized items and shared captures" | Add: "`?view=triage` goes through them one at a time" |
@@ -450,7 +453,6 @@ Any edit counts as touching a task, including a category being deleted, which up
 | 1 | API, `POST /api/categories` | "Add a category or list; the ID comes from its name. `icon` is optional and suggested if left out" |
 | 1 | API, new row | "PATCH `/api/categories/:slug`: Update any fields except the ID, including `icon`" |
 | 4 | `settings.json` line | Add after `ui.dashboardExpanded`: "`ui.celebrate`: the burst when a task is completed; `ui.weeklyGoal`: tasks per week, or `null` for off" |
-| 4 | API, `DELETE /api/items/:id` | "Soft delete; purged 30 days later. The app waits 6 seconds before calling it, so it can be undone" |
 
 ### `src/ui/README.md` (phase 2)
 
@@ -483,8 +485,6 @@ Change "Small components built on Radix UI primitives. Their styling is adapted 
 > - Sidebar: lines connect a category to its subcategories. Errors appear as toasts
 >
 > **0.32.0**
-> - Undo after completing, archiving or deleting, with a button or Ctrl+Z. Deleting a task or note no longer asks first
-> - Swipe a row on a phone to complete, pin or delete
 > - Results: 14, 30 or 90 days, plus your current and best streak. Set a weekly goal in Settings
 > - Go through the Inbox or old tasks one card at a time
 > - Type @ in Quick Add to pick a category
@@ -528,11 +528,8 @@ Every phase ends with: typecheck and tests pass, size within budget, the matrix 
 
 ### Phase 4: features (0.32.0)
 
-In this order, so that each builds on the last: undo, swipe, burst, Results range and streaks, goal, triage, review, `@`.
+In this order, so that each builds on the last: burst, Results range and streaks, goal, triage, review, `@`.
 
-- [ ] Undo restores a completed, archived and deleted item. `GET /api/items/:id` still returns a deleted item until the countdown ends.
-- [ ] A pending delete stays hidden through a refresh and in search, and is sent when the tab is closed.
-- [ ] Swiping doesn't block taps or vertical scrolling, and does nothing in Grid or Compact.
 - [ ] Streaks are right for: empty history, only today, only yesterday, a gap, and a clock change.
 - [ ] With no goal set, no gauge appears and its code isn't loaded.
 - [ ] Triage and review can be completed with only a keyboard, and with only buttons.

@@ -88,7 +88,7 @@ All of `data/` is personal and git-ignored, so your categories and items never r
 | GET | `/api/items/:id` | One item |
 | POST | `/api/items` | Create a task (`kind` `task`/`list-item`, default) or a note (`kind: "note"`, `body`) |
 | PATCH | `/api/items/:id` | Update any fields; changing `kind` converts between task and note and keeps the id |
-| DELETE | `/api/items/:id` | Soft delete; purged 30 days later |
+| DELETE | `/api/items/:id` | Soft delete; purged 30 days later. The app waits 6 seconds before calling it, so it can be undone |
 | POST | `/api/classify` | `{ text, jev? }` → scores per category. `jev: false` for keyword rules only |
 | GET | `/api/classify/status` | JEV configured, last call, number of corrections |
 | GET | `/api/backup` | Backup status: last success, last error, next run |

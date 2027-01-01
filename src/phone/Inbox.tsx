@@ -3,11 +3,12 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { displayTitle, isNote, itemText, type Classification, type Item } from "../../shared/types";
 import { JevLine } from "../components/CategoryChips";
 import { filingScores } from "../lib/filing";
-import { toast } from "../lib/toasts";
 import { useSuggestions } from "../lib/useSuggestions";
 import { inboxItems, useStore } from "../store/useStore";
 import { Button } from "../ui/Button";
 import { CategorySheet } from "./CategorySheet";
+import { useSwipeActions } from "./PhoneItemRow";
+import { SwipeRow } from "./SwipeRow";
 
 const DOUBLE_TAP_MS = 500;
 
@@ -45,7 +46,7 @@ export function Inbox() {
 function Card({ item, settled, onMoved }: { item: Item; settled: () => boolean; onMoved: () => void }) {
   const categories = useStore((s) => s.categories);
   const threshold = useStore((s) => s.settings.autoSelectThreshold);
-  const updateItem = useStore((s) => s.updateItem);
+  const fileItem = useStore((s) => s.fileItem);
   const openEditor = useStore((s) => s.openEditor);
   const unreachable = useStore((s) => s.unreachable);
   const card = useRef<HTMLLIElement>(null);
@@ -61,11 +62,9 @@ function Card({ item, settled, onMoved }: { item: Item; settled: () => boolean; 
   const snippet = item.title && (isNote(item) ? item.body : item.notes);
 
   const move = async (slugs: string[], classification: Classification, onError?: (message: string) => void) => {
-    const saved = await updateItem(item.id, { categories: slugs, classification }, onError);
+    const saved = await fileItem(item.id, slugs, classification, onError);
     setSaving(false);
-    if (!saved) return;
-    toast(`Moved to ${slugs.length === 1 ? name(slugs[0]) : `${slugs.length} categories`}`);
-    onMoved();
+    if (saved) onMoved();
   };
 
   const moveToBest = () => {
@@ -89,7 +88,9 @@ function Card({ item, settled, onMoved }: { item: Item; settled: () => boolean; 
   };
 
   return (
-    <li ref={card} className="card-shadow rounded-2xl border border-line bg-card p-3">
+    <li ref={card}>
+      <SwipeRow {...useSwipeActions(item)} className="rounded-2xl">
+        <div className="card-shadow rounded-2xl border border-line bg-card p-3">
       <button
         type="button"
         onClick={() => settled() && openEditor(item.id)}
@@ -115,6 +116,9 @@ function Card({ item, settled, onMoved }: { item: Item; settled: () => boolean; 
           </Button>
         )}
       </div>
+
+        </div>
+      </SwipeRow>
 
       {picking && (
         <CategorySheet

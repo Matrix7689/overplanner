@@ -48,6 +48,7 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
   const categories = useStore((s) => s.categories);
   const updateItem = useStore((s) => s.updateItem);
   const setStatus = useStore((s) => s.setStatus);
+  const deleteItem = useStore((s) => s.deleteItem);
   const { draft, set, patch, dirty, valid } = useItemDraft(item, "newest");
   const [preview, setPreview] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -73,16 +74,7 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
     if (saved) onClose();
   };
 
-  const statusAction = async (status: "open" | "done" | "active" | "archived" | "deleted") => {
-    if (status === "deleted") {
-      const ok = await confirmDialog({
-        title: `Delete "${item.title || "this note"}"?`,
-        description: "This can't be undone.",
-        confirmLabel: "Delete",
-        danger: true,
-      });
-      if (!ok) return;
-    }
+  const statusAction = async (status: "open" | "done" | "active" | "archived") => {
     await setStatus(item.id, status);
     onClose();
   };
@@ -142,7 +134,7 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
                   {finished ? <RotateCcw className="size-4" /> : <Check className="size-4" />}
                 </HeaderButton>
               ))}
-            <HeaderButton label="Delete" onClick={() => statusAction("deleted")} tone="delete">
+            <HeaderButton label="Delete" onClick={() => deleteItem(item.id)} tone="delete">
               <Trash2 className="size-4" />
             </HeaderButton>
             <HeaderButton label="Close" onClick={() => void requestClose()} tone="close">

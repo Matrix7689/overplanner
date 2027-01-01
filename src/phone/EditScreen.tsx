@@ -68,7 +68,7 @@ export function EditScreen({ keyboard }: { keyboard: boolean }) {
 
 function Editor({ item, keyboard, onClose }: { item: Item; keyboard: boolean; onClose: () => void }) {
   const updateItem = useStore((s) => s.updateItem);
-  const setStatus = useStore((s) => s.setStatus);
+  const deleteItem = useStore((s) => s.deleteItem);
   const { draft, set, patch, dirty, valid } = useItemDraft(item, "opened");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -97,20 +97,6 @@ function Editor({ item, keyboard, onClose }: { item: Item; keyboard: boolean; on
     const saved = await updateItem(item.id, status ? { ...patch, status } : patch, setError);
     setSaving(false);
     if (saved) onClose();
-  };
-
-  const remove = async () => {
-    const ok = await confirmDialog({
-      title: `Delete "${item.title || "this note"}"?`,
-      description: "This can't be undone.",
-      confirmLabel: "Delete",
-      danger: true,
-    });
-    if (!ok) return;
-    setSaving(true);
-    setError(null);
-    await setStatus(item.id, "deleted", setError); // closes this when it worked
-    setSaving(false);
   };
 
   return (
@@ -223,7 +209,7 @@ function Editor({ item, keyboard, onClose }: { item: Item; keyboard: boolean; on
               >
                 {draft.pinned ? <PinOff className="size-5" /> : <Pin className="size-5" />}
               </Button>
-              <Button variant="outlined" aria-label="Delete" disabled={saving} onClick={() => void remove()} className="w-13 px-0 text-danger max-md:h-12">
+              <Button variant="outlined" aria-label="Delete" disabled={saving} onClick={() => deleteItem(item.id)} className="w-13 px-0 text-danger max-md:h-12">
                 <Trash2 className="size-5" />
               </Button>
             </div>

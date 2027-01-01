@@ -37,7 +37,7 @@ export function InboxPage() {
 }
 
 function InboxRow({ item }: { item: Item }) {
-  const updateItem = useStore((s) => s.updateItem);
+  const fileItem = useStore((s) => s.fileItem);
   const text = itemText(item);
   const suggestions = useSuggestions(text, { autoJev: false });
   const [saving, setSaving] = useState(false);
@@ -48,7 +48,7 @@ function InboxRow({ item }: { item: Item }) {
     setSaving(true);
     const { categories, classification } = await suggestions.resolve();
     // Leaves the Inbox on success, which unmounts this row.
-    const saved = await updateItem(item.id, { categories, classification });
+    const saved = await fileItem(item.id, categories, classification);
     if (!saved) setSaving(false);
   };
 

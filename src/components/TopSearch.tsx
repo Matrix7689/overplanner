@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { displayTitle, isNote, type CategoryDef, type Item } from "../../shared/types";
 import { api } from "../lib/api";
 import { categoryFuse as fuseFor, categorySubtitle, destinationFuse, itemSubtitle, PAGES, SETTINGS } from "../lib/searchEverything";
+import { withoutHidden } from "../lib/pendingDeletes";
 import { useStore } from "../store/useStore";
 import { CategoryIcon } from "./CategoryIcon";
 
@@ -28,6 +29,7 @@ export function TopSearch() {
   const categories = useStore((s) => s.categories);
   const openEditor = useStore((s) => s.openEditor);
 
+  const hidden = useStore((s) => s.hidden);
   const [text, setText] = useState("");
   const [query, setQuery] = useState<string | null>(null);
   const [items, setItems] = useState<Item[] | null>(null);
@@ -85,7 +87,7 @@ export function TopSearch() {
         close();
       },
     });
-    const all = items ?? [];
+    const all = withoutHidden(items ?? [], hidden);
     return [
       ...categoryFuse.search(query, { limit: PER_GROUP }).map(({ item: c }): Result => ({
         key: `cat:${c.slug}`,
@@ -112,7 +114,7 @@ export function TopSearch() {
         run: go(p.to),
       })),
     ];
-  }, [query, items, categories, categoryFuse, settingsFuse, pagesFuse, navigate, openEditor]);
+  }, [query, items, hidden, categories, categoryFuse, settingsFuse, pagesFuse, navigate, openEditor]);
 
   const taskCount = items?.filter((it) => !isNote(it)).length ?? 0;
   const noteCount = items?.filter(isNote).length ?? 0;
