@@ -6,14 +6,22 @@ A self-hosted task and notes app, built as an alternative to Google Keep. It run
 
 ### Web app
 
-![Dashboard](docs/Screenshot_4.png)
+![Dashboard with the Grid layout](docs/Screenshot_4.png)
 
 ### Mobile app
 
-<img src="docs/Screenshot_12.png" alt="Home on a phone" width="260"> <img src="docs/Screenshot_13.png" alt="Adding a task on a phone" width="260"> <img src="docs/Screenshot_11.png" alt="Phone capture app" width="260">
+<img src="docs/Screenshot_12.png" alt="Home on a phone" width="260"> <img src="docs/Screenshot_16.png" alt="Agenda on a phone" width="260"> <img src="docs/Screenshot_13.png" alt="Adding a task on a phone" width="260">
 
 <details>
 <summary><strong>View more screenshots</strong></summary>
+
+#### Dashboard: Compact list
+
+![Dashboard with the Compact list layout](docs/Screenshot_14.png)
+
+#### Dashboard: Agenda
+
+![Dashboard with the Agenda layout](docs/Screenshot_15.png)
 
 #### Task editor
 
@@ -47,15 +55,25 @@ A self-hosted task and notes app, built as an alternative to Google Keep. It run
 
 ![Settings](docs/Screenshot_3.png)
 
+#### More of the mobile app
+
+<img src="docs/Screenshot_17.png" alt="Inbox on a phone" width="260"> <img src="docs/Screenshot_18.png" alt="Category page on a phone" width="260"> <img src="docs/Screenshot_19.png" alt="Settings on a phone" width="260">
+
+#### Phone capture app
+
+<img src="docs/Screenshot_11.png" alt="Phone capture app" width="260">
+
 </details>
 
 ## Features
 
-- Tasks, notes, checklists and pins
-- Categories and lists, suggested as you type
-- A dashboard of cards you can drag to reorder, plus a calendar, progress charts and search across everything
-- Light and dark modes, with your own colors and font
-- A phone view for everyday use, and a separate capture app that works offline
+- Tasks with due dates, notes, checklists and pins
+- Categories and lists with their own icons and colors, suggested as you type
+- A dashboard with three layouts: a grid of cards, an agenda by due date, or a compact list. Drag cards and rows to reorder them
+- A calendar, progress charts and search across everything (`Ctrl+K`)
+- Undo after completing, archiving, deleting or filing something
+- Light and dark modes, color themes you can change, and a choice of fonts
+- A phone view with swipe actions that you can add to your home screen, and a separate capture app that works offline
 - Automatic backups to any folder, including Google Drive
 - Import from Google Keep and WhatsApp
 
@@ -149,9 +167,17 @@ npm run dev
 
 Then open [http://localhost:5173](http://localhost:5173).
 
+Before sending a change, run the type check and the tests:
+
+```bash
+npm run typecheck
+npm test
+```
+
 ## Learn more
 
-- [Technical details](docs/DETAILS.md): settings, how classification and backups work, data files and the API
+- [Technical details](docs/DETAILS.md): the phone view, how classification and backups work, data files and the API
+- [Importing](docs/IMPORTING.md): from Google Keep and WhatsApp
 - [Changelog](CHANGELOG.md)
 
 ## Credits

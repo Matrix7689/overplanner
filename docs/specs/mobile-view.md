@@ -375,11 +375,11 @@ Both from Firefox also works, without the share menu. Then install Capture first
 
 First on the Pixel with Firefox, set up as recommended:
 
-- [ ] Firefox offers to install `/`, it opens without an address bar, and its icon looks different from Capture's.
-- [ ] Capture from Chrome still opens as itself, keeps and sends its waiting items, and is in the share menu.
-- [ ] The Capture link in the full app opens with the PC off. An item added there reaches the PC later.
-- [ ] Opening the full app with the PC off shows our page, not Firefox's. Retry works once the PC is back.
-- [ ] The status bar and the area around the bottom bar look right in light and dark.
+- [x] Firefox offers to install `/`, it opens without an address bar, and its icon looks different from Capture's.
+- [x] Capture from Chrome still opens as itself, keeps and sends its waiting items, and is in the share menu.
+- [x] The Capture link in the full app opens with the PC off. An item added there reaches the PC later.
+- [x] Opening the full app with the PC off shows our page, not Firefox's. Retry works once the PC is back.
+- [x] The status bar and the area around the bottom bar look right in light and dark.
 
 Then with both from one browser, in Firefox and in Chrome:
 

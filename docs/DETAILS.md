@@ -4,13 +4,21 @@ How Overplanner works, for anyone changing it or setting it up in detail. To ins
 
 ## Phone view
 
-Screens narrower than 48rem get a phone view (`src/phone/`) at the same address: a bottom bar with Home, Agenda, Add, Inbox and Browse. It uses the same data, theme and category order. Which category is open is kept in the browser, so it never changes the Dashboard on the PC. If the PC can't be reached, it says so and links to Capture.
+Screens narrower than 48rem get a phone view (`src/phone/`) at the same address: a bottom bar with Home, Agenda, Add, Inbox and Browse. It uses the same data, theme and category order. Which category is open is kept in the browser, so it never changes the Dashboard on the PC.
+
+- **Home:** Overdue, Today and Pinned filters, then one row per category that opens in place
+- **Agenda:** what `/calendar` shows on phones. Tasks by due date, then pinned and the 10 newest without a date
+- **Inbox:** one tap files an item in its best suggested category
+- **Browse:** what `/search` shows on phones. Search, filters, every category and list, Results, Settings and backup status
+- **Swiping:** right completes a task or archives a note, left pins or deletes. The same actions are in the editor
+
+If the PC can't be reached, it says so and links to Capture.
 
 It can be installed on the home screen ([Phone capture](#phone-capture) has the steps). A service worker (`public/sw.js`) shows a "Can't reach your PC" page when the app is opened with the PC off. It stores nothing, so the full app itself doesn't work offline.
 
 ## Phone capture
 
-`/capture/` is a small separate app for the phone: a text box, a Task/Note switch and a list of what's waiting. It only ever sends items to the PC's Inbox (uncategorized, to be filed from the PC) and never downloads anything, so none of your other data is on the phone.
+`/capture/` is a small separate app for the phone: a text box, a Task/Note switch and a list of what's waiting. It only ever sends items to the PC's Inbox (uncategorized, to be filed later on the PC or the phone) and never downloads anything, so none of your other data is on the phone.
 
 It keeps working with the PC off. Items wait in a queue on the phone and are sent when the PC can be reached: when the app opens, every 30 seconds while it's open, with "Send now", and in the background on Android (Chrome only). Each item carries its own id, so a repeated send can't create a duplicate, and its capture time is kept.
 
@@ -44,6 +52,7 @@ Settings come from environment variables or a `.env` file in the project root (g
 | `API_PORT` | `3030` | API (and built app) port |
 | `HOST` | `127.0.0.1` | Bind address. Phones reach it through `tailscale serve` |
 | `DATA_DIR` | `./data` | Where the JSON files live |
+| `DIST_DIR` | `./dist` | The built app to serve |
 
 ## Classification
 
@@ -55,6 +64,10 @@ Settings come from environment variables or a `.env` file in the project root (g
 
 Quick Add, and Add on phones, ask JEV after a short pause in typing. In the Inbox, items get keyword suggestions at once and "Ask JEV" on demand.
 
+## Undo
+
+Completing, archiving, deleting, and filing from the Inbox can be undone for 6 seconds, with the button in the message or `Ctrl+Z`. A delete is only sent to the server after that time. Once it's sent, the item can't be restored in the app.
+
 ## Backup
 
 Set the backup folder in Settings, for example `G:\My Drive\Overplanner backups` (a Google Drive for desktop folder, so it syncs to the cloud).
@@ -62,7 +75,7 @@ Set the backup folder in Settings, for example `G:\My Drive\Overplanner backups`
 - Every 6 hours (00:00, 06:00, 12:00, 18:00) the whole `data/` folder is copied into a new folder named `overplanner-YYYY-MM-DD_HHMMSS`. If the PC was off at those times, a backup runs when the server starts.
 - The copy is taken while writes are paused, so it's consistent. It's written as `….partial` and renamed when complete.
 - The newest 28 snapshots are kept (adjustable). Pruning only removes `overplanner-…` folders; anything else in the folder is left alone.
-- If the folder's parent is missing (Google Drive not running), the backup fails with a message and the top bar shows "Last backup failed".
+- If the folder's parent is missing (Google Drive not running), the backup fails with a message and the top bar shows "Last backup failed". On phones, the status is in Browse.
 - To restore, stop the server and copy a snapshot's contents back into `data/`.
 
 ## Import
@@ -86,9 +99,11 @@ All of `data/` is personal and git-ignored, so your categories and items never r
 
 | Method | Path | |
 |---|---|---|
+| GET | `/api/health` | `{ ok: true }` while the server is running |
 | GET | `/api/categories` | Master list |
 | POST | `/api/categories` | Add a category or list; the ID comes from its name. `icon` is optional and suggested if left out |
 | PATCH | `/api/categories/:slug` | Update any fields except the ID, including `icon` |
+| DELETE | `/api/categories/:slug` | Delete a category or list. Its items stay in their other categories, or move to the Inbox. Refused while it has subcategories |
 | GET | `/api/items` | Tasks and notes (never deleted ones). Query: `q`, `kind` (`task`/`note`), `status` (`open`/`done`/`active`/`archived`), `category`, `source`, `dueFrom`, `dueTo` |
 | GET | `/api/items/:id` | One item |
 | POST | `/api/items` | Create a task (`kind` `task`/`list-item`, default) or a note (`kind: "note"`, `body`) |
@@ -104,8 +119,16 @@ All of `data/` is personal and git-ignored, so your categories and items never r
 
 - `src/` web app (pages, components, Zustand store, API client)
 - `src/phone/` the phone view, loaded only on narrow screens
+- `src/ui/` buttons, menus and other controls ([notes](../src/ui/README.md))
+- `public/` the app's icons, manifest and service worker, and the capture app in `public/capture/`
 - `server/` Express API, storage, search, purge job, classification (`server/classify/`)
 - `shared/` Zod schemas and types used by both
 - `defaults/` the categories a new install starts with
 - `scripts/` importer and Windows autostart
-- `docs/` guides
+- `tests/` unit tests
+- `docs/` guides, with the plans behind larger changes in `docs/specs/`
+
+## Checks
+
+- `npm run typecheck` and `npm test`
+- `npm run build:demo` builds into `dist-demo/` instead of `dist/`, so an app that's running isn't changed. Serve it with `DIST_DIR=dist-demo`, a different `API_PORT`, and a `DATA_DIR` that isn't your own data
