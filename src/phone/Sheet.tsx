@@ -31,6 +31,8 @@ export function Sheet({ title, onClose, focus, children, footer }: Props) {
             const sheet = e.currentTarget as HTMLElement;
             ((focus && sheet.querySelector<HTMLElement>(focus)) || sheet).focus();
           }}
+          // Escape first closes a list that's open under a field.
+          onEscapeKeyDown={(e) => (e.target as Element).matches?.("[aria-activedescendant]") && e.preventDefault()}
           onCloseAutoFocus={returnFocus}
           className="pop-shadow data-[state=open]:animate-sheet-up fixed inset-x-0 bottom-(--keyboard,0px) z-50 flex max-h-[calc(100dvh-var(--keyboard,0px)-1.5rem)] flex-col rounded-t-3xl border-t border-line bg-surface outline-none"
         >

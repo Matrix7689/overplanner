@@ -1,9 +1,12 @@
 import { Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { itemText, type Item } from "../../shared/types";
 import { CategoryChips } from "../components/CategoryChips";
 import { ItemRow } from "../components/ItemRow";
+import { TriageView } from "../components/LazyPages";
 import { PageHeader } from "../components/PageHeader";
+import { TriageLink } from "../components/TriageLink";
 import { QuickAdd } from "../components/QuickAdd";
 import { useSuggestions } from "../lib/useSuggestions";
 import { inboxItems, useStore } from "../store/useStore";
@@ -12,12 +15,17 @@ import { Button } from "../ui/Button";
 // Uncategorized items and shared captures. Each item gets keyword
 // suggestions right away; "Ask JEV" refines them on demand.
 export function InboxPage() {
+  const [params] = useSearchParams();
+  return params.get("view") === "triage" ? <TriageView /> : <InboxList />;
+}
+
+function InboxList() {
   const items = useStore((s) => s.items);
   const inbox = useMemo(() => inboxItems(items), [items]);
 
   return (
     <>
-      <PageHeader title="Inbox" subtitle="Uncategorized items and shared captures." />
+      <PageHeader title="Inbox" subtitle="Uncategorized items and shared captures." actions={inbox.length > 0 && <TriageLink />} />
 
       <section className="mb-6">
         <QuickAdd placeholder="Capture something…" />

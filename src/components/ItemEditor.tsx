@@ -14,8 +14,9 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { ChecklistEntry, Item } from "../../shared/types";
+import { centerOf, completeTask } from "../lib/celebrate";
 import { COPY_LABELS, itemAsText, useCopy } from "../lib/clipboard";
 import { newId } from "../lib/id";
 import { useItemDraft } from "../lib/useItemDraft";
@@ -74,8 +75,9 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
     if (saved) onClose();
   };
 
-  const statusAction = async (status: "open" | "done" | "active" | "archived") => {
-    await setStatus(item.id, status);
+  const statusAction = async (status: "open" | "done" | "active" | "archived", button: Element) => {
+    if (status === "done") await completeTask(item, centerOf(button));
+    else await setStatus(item.id, status);
     onClose();
   };
 
@@ -126,11 +128,11 @@ function EditorPanel({ item, onClose }: { item: Item; onClose: () => void }) {
             </HeaderButton>
             {sameKindFamily &&
               (note ? (
-                <HeaderButton label={finished ? "Unarchive" : "Archive"} onClick={() => statusAction(finished ? "active" : "archived")} tone="done">
+                <HeaderButton label={finished ? "Unarchive" : "Archive"} onClick={(e) => statusAction(finished ? "active" : "archived", e.currentTarget)} tone="done">
                   {finished ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}
                 </HeaderButton>
               ) : (
-                <HeaderButton label={finished ? "Mark as open" : "Mark as done"} onClick={() => statusAction(finished ? "open" : "done")} tone="done">
+                <HeaderButton label={finished ? "Mark as open" : "Mark as done"} onClick={(e) => statusAction(finished ? "open" : "done", e.currentTarget)} tone="done">
                   {finished ? <RotateCcw className="size-4" /> : <Check className="size-4" />}
                 </HeaderButton>
               ))}
@@ -346,7 +348,7 @@ function HeaderButton({
   tone,
 }: {
   label: string;
-  onClick: () => void;
+  onClick: (e: MouseEvent<HTMLButtonElement>) => void;
   children: ReactNode;
   tone: keyof typeof HEADER_TONES;
 }) {

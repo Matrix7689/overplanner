@@ -7,3 +7,8 @@ export function filingScores(scores: Record<string, number>, chosen: string, aut
   const otherStrong = Object.entries(scores).some(([slug, score]) => slug !== chosen && score >= autoSelectThreshold);
   return otherStrong ? { [chosen]: scores[chosen] ?? 0 } : scores;
 }
+
+// The same for categories picked with "@": a strong suggestion that wasn't
+// chosen then wasn't turned down either, so its score is left out.
+export const unrejected = (scores: Record<string, number>, chosen: string[], autoSelectThreshold: number): Record<string, number> =>
+  Object.fromEntries(Object.entries(scores).filter(([slug, score]) => score < autoSelectThreshold || chosen.includes(slug)));

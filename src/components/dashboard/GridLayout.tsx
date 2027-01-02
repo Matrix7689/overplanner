@@ -1,4 +1,4 @@
-import { Inbox, ListTodo, Pin, StickyNote, Trophy } from "lucide-react";
+import { Inbox, ListTodo, Pin, StickyNote, Target, Trophy } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { isTask, type CategoryDef, type Item } from "../../../shared/types";
@@ -12,6 +12,8 @@ import { PageHeader } from "../PageHeader";
 import { SortableCardGrid } from "../SortableCardGrid";
 import { CurrentDate, CurrentTime } from "./Clock";
 import { DashboardQuickAdd } from "./DashboardQuickAdd";
+import { ReviewLink } from "../ReviewLink";
+import { WeeklyGoal } from "../WeeklyGoal";
 import { PinnedToggle } from "./PinnedToggle";
 import { ResetOrder } from "./ResetOrder";
 import type { CategoryCard } from "./types";
@@ -29,6 +31,7 @@ type Props = {
 export function GridLayout({ cards, onReorder, pinnedOnly, onTogglePinned }: Props) {
   const categories = useStore((s) => s.categories);
   const items = useStore((s) => s.items);
+  const goal = useStore((s) => s.settings.ui.weeklyGoal !== null);
   const cardsBySlug = useMemo(() => new Map(cards.map((c) => [c.category.slug, c])), [cards]);
 
   const stats = useMemo(() => {
@@ -56,11 +59,25 @@ export function GridLayout({ cards, onReorder, pinnedOnly, onTogglePinned }: Pro
 
   return (
     <>
-      <PageHeader eyebrow={<CurrentDate />} title={<CurrentTime />} />
+      <PageHeader eyebrow={<CurrentDate />} title={<CurrentTime />} actions={<ReviewLink />} />
 
-      <section className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1.5fr)_repeat(2,minmax(0,1fr))] lg:grid-rows-2">
+      <section
+        className={`mb-6 grid grid-cols-2 gap-3 lg:grid-rows-2 ${goal ? "lg:grid-cols-[minmax(0,1.5fr)_repeat(2,minmax(0,1fr))_minmax(0,0.85fr)]" : "lg:grid-cols-[minmax(0,1.5fr)_repeat(2,minmax(0,1fr))]"}`}
+      >
         {openByCategory.length > 0 && <OpenTasksPie rows={openByCategory} />}
         <Stat to="/search?kind=task&status=open" icon={<ListTodo className="size-4" />} label="Open tasks" value={stats.open} />
+        {goal && (
+          <Link
+            to="/results"
+            className="card-shadow col-span-2 flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-line bg-card px-3 py-3 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/50 sm:px-4 lg:col-span-1 lg:col-start-4 lg:row-span-2 lg:row-start-1"
+          >
+            <span className="flex items-center gap-1.5 text-xs font-medium text-caption">
+              <Target className="hidden size-4 shrink-0 sm:inline" />
+              Weekly goal
+            </span>
+            <WeeklyGoal size="md" />
+          </Link>
+        )}
         <Stat
           to={topCategory ? `/category/${topCategory.slug}` : "/search?kind=task&status=open"}
           icon={<Trophy className="size-4" />}

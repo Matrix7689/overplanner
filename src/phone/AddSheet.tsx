@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 import type { CategoryDef } from "../../shared/types";
 import { CategoryChips } from "../components/CategoryChips";
+import { MentionMenu } from "../components/MentionMenu";
 import { addDays, formatDueLabel, parseLocalDate, toLocalISODate } from "../lib/dates";
 import { toast } from "../lib/toasts";
 import { useNow } from "../lib/useNow";
@@ -39,6 +40,7 @@ export function AddSheet({ category, onClose }: Props) {
 
   // In a note, Enter starts a new line.
   const onKeyDown = (e: KeyboardEvent) => {
+    if (add.mentions.onKeyDown(e)) return;
     if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
     if (mode === "note" && !e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
@@ -71,8 +73,13 @@ export function AddSheet({ category, onClose }: Props) {
           ]}
         />
         <GrowingText
+          fieldRef={add.mentions.field}
+          {...add.mentions.fieldProps}
           value={add.text}
-          onChange={(e) => add.setText(e.target.value)}
+          onChange={(e) => {
+            add.setText(e.target.value);
+            add.mentions.onTyped(e);
+          }}
           onKeyDown={onKeyDown}
           readOnly={add.saving}
           aria-label={mode === "note" ? "Note" : "Task"}
@@ -80,6 +87,7 @@ export function AddSheet({ category, onClose }: Props) {
           enterKeyHint={mode === "note" ? "enter" : "done"}
           className="min-h-14 rounded-lg px-1 py-2 text-lg leading-6 text-title"
         />
+        <MentionMenu mentions={add.mentions} />
         {mode === "task" && <Dates value={add.dueDate} onChange={add.setDueDate} />}
         <CategoryChips
           scores={suggestions?.scores ?? {}}
@@ -89,7 +97,7 @@ export function AddSheet({ category, onClose }: Props) {
           onOther={() => setPicking(true)}
           jevStatus={suggestions?.jevStatus ?? "idle"}
           jevError={suggestions?.jevError}
-          emptyHint="It will go to the Inbox."
+          emptyHint="It will go to the Inbox. Type @ to pick a category."
         />
       </div>
 

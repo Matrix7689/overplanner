@@ -137,6 +137,8 @@ export const DEFAULT_SETTINGS: Settings = {
     dashboardOrder: [],
     dashboardLayout: "grid",
     dashboardExpanded: [],
+    celebrate: true,
+    weeklyGoal: null,
   },
 };
 

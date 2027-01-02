@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
-import type { CreateItemInput } from "../../shared/types";
+import type { CategoryDef, CreateItemInput } from "../../shared/types";
 import { useStore } from "../store/useStore";
 import { newId } from "./id";
 import { buildInput, looksLikeNote, retryPatch, type AddMode } from "./quickAdd";
 import { toastError } from "./toasts";
 import { isPhone, usePhone } from "./usePhone";
+import { useMentions } from "./useMentions";
 import { useSuggestions, type Overrides } from "./useSuggestions";
 
 type AddDraft = {
@@ -14,18 +15,21 @@ type AddDraft = {
   mode: AddMode | null; // null: decided by the text
   dueDate: string; // "" for none
   overrides: Overrides; // suggestions turned on or off by hand
+  mentioned: boolean; // one was picked with "@": then only those chosen by hand count
   // Phones: the item's own id, from the first try until it's saved. Trying again
   // with it can't add the item twice.
   id: string | null;
 };
 
-const EMPTY = { text: "", mode: null, dueDate: "", overrides: {}, id: null };
+const EMPTY = { text: "", mode: null, dueDate: "", overrides: {}, mentioned: false, id: null };
 
 // Kept outside the components: closing the phone's sheet doesn't lose it, and
 // turning a phone moves it to the other layout.
 const useAddDraft = create<AddDraft>(() => ({ key: 0, ...EMPTY }));
 const setDraft = useAddDraft.setState;
 const clearDraft = () => setDraft((s) => ({ key: s.key + 1, ...EMPTY }));
+
+const NONE: CategoryDef[] = [];
 
 type Options = {
   // Fixed categories. When omitted, the text is classified and the user picks
@@ -40,16 +44,24 @@ export function useQuickAdd({ categories, taskKind, onAdded }: Options) {
   const addItem = useStore((s) => s.addItem);
   const updateItem = useStore((s) => s.updateItem);
   const allCategories = useStore((s) => s.categories);
-  const { text, mode: chosenMode, dueDate, overrides } = useAddDraft();
+  const { text, mode: chosenMode, dueDate, overrides, mentioned } = useAddDraft();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null); // phones only: others get a toast
 
   const trimmed = text.trim();
   const mode: AddMode = chosenMode ?? (looksLikeNote(trimmed) ? "note" : "task");
   const suggest = categories === undefined;
-  const suggestions = useSuggestions(suggest ? text : "", {
+  // Other text is another item, so emptying the field forgets the id.
+  const setText = (next: string) => setDraft(next.trim() ? { text: next } : { text: next, id: null });
+  const mentions = useMentions({
+    text,
+    setText,
+    categories: suggest ? allCategories : NONE,
+    onPick: (slug) => setDraft((s) => ({ mentioned: true, overrides: { ...s.overrides, [slug]: true } })),
+  });
+  const suggestions = useSuggestions(suggest ? mentions.rest : "", {
     autoJev: true,
-    held: { overrides, setOverrides: (next) => setDraft((s) => ({ overrides: next(s.overrides) })) },
+    held: { overrides, setOverrides: (next) => setDraft((s) => ({ overrides: next(s.overrides) })), onlyByHand: mentioned },
   });
 
   // On wide screens the text belongs to the page and goes when you leave it,
@@ -107,8 +119,8 @@ export function useQuickAdd({ categories, taskKind, onAdded }: Options) {
     error,
     suggestions: suggest ? suggestions : null,
     submit,
-    // Other text is another item, so emptying the field forgets the id.
-    setText: (next: string) => setDraft(next.trim() ? { text: next } : { text: next, id: null }),
+    setText,
+    mentions,
     setMode: (next: AddMode) => setDraft({ mode: next }),
     // A date makes it a task, whatever is typed afterwards.
     setDueDate: (next: string) => setDraft(next ? { dueDate: next, mode: "task" } : { dueDate: "" }),

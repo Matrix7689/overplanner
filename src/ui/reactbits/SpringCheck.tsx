@@ -13,7 +13,7 @@ import { useReducedMotion } from "./environment";
 
 type Props = {
   checked: boolean;
-  onChange: (checked: boolean) => void;
+  onChange: (checked: boolean, box: Element) => void;
   label: string;
   ringColor: string;
   fillColor: string;
@@ -101,7 +101,7 @@ export function SpringCheck({ checked, onChange, label, ringColor, fillColor, ch
         e.stopPropagation();
         instant.current = !viaPointer.current; // from the keyboard, no animation
         viaPointer.current = false;
-        onChange(!checked);
+        onChange(!checked, e.currentTarget);
       }}
       className={`group relative size-(--sc-size) shrink-0 cursor-pointer touch-manipulation rounded-(--sc-radius) select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 max-md:after:absolute max-md:after:-inset-3.25! ${className}`}
       style={

@@ -5,6 +5,7 @@ import { useQuickAdd } from "../lib/useQuickAdd";
 import { Button } from "../ui/Button";
 import { Segmented } from "../ui/Segmented";
 import { CategoryChips } from "./CategoryChips";
+import { MentionMenu } from "./MentionMenu";
 
 type Props = {
   placeholder?: string;
@@ -18,10 +19,11 @@ type Props = {
 };
 
 export function QuickAdd({ placeholder = "Add a task, note or link…", categories, taskKind, onAdded }: Props) {
-  const { text, setText, trimmed, mode, setMode, dueDate, setDueDate, saving, suggestions, submit } = useQuickAdd({ categories, taskKind, onAdded });
+  const { text, setText, trimmed, mode, setMode, dueDate, setDueDate, saving, suggestions, mentions, submit } = useQuickAdd({ categories, taskKind, onAdded });
 
   // Enter saves; Shift+Enter adds a line.
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (mentions.onKeyDown(e)) return;
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       void submit();
@@ -36,10 +38,15 @@ export function QuickAdd({ placeholder = "Add a task, note or link…", categori
       }}
       className="card-shadow space-y-2.5 rounded-2xl border border-line bg-card p-2.5 transition-colors focus-within:border-accent/60"
     >
-      <div className="flex items-start gap-2">
+      <div className="relative flex items-start gap-2">
         <textarea
+          ref={mentions.field}
+          {...mentions.fieldProps}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            mentions.onTyped(e);
+          }}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
           rows={1}
@@ -60,6 +67,7 @@ export function QuickAdd({ placeholder = "Add a task, note or link…", categori
           <Plus className="size-4" />
           Add
         </Button>
+        <MentionMenu mentions={mentions} />
       </div>
 
       {/* Only after turning a phone, whose Add has dates. */}
@@ -79,7 +87,7 @@ export function QuickAdd({ placeholder = "Add a task, note or link…", categori
           onAdd={suggestions.add}
           jevStatus={suggestions.jevStatus}
           jevError={suggestions.jevError}
-          emptyHint="No category selected. It will go to the Inbox."
+          emptyHint="No category selected. It will go to the Inbox. Type @ to pick one."
         />
       )}
     </form>

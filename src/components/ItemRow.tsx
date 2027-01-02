@@ -1,6 +1,7 @@
 import { ClipboardCheck, Copy, ListChecks, Pin, StickyNote, Trash2, X } from "lucide-react";
 import { createContext, useContext, useMemo, type ComponentType } from "react";
 import { displayTitle, isNote, type Item } from "../../shared/types";
+import { centerOf, completeTask } from "../lib/celebrate";
 import { COPY_LABELS, itemAsText, useCopy } from "../lib/clipboard";
 import { formatAddedLabel, formatDueLabel, isOverdue } from "../lib/dates";
 import { useStore } from "../store/useStore";
@@ -28,11 +29,12 @@ export type ItemRowProps = {
 const isDone = (item: Item) => item.status === "done" || item.status === "archived";
 
 // The start of a row: a task's checkbox, or a note's icon.
-export function RowMark({ item, className }: { item: Item; className: string }) {
+// `category` is the one whose list this is, for the colour of the burst.
+export function RowMark({ item, category, className }: { item: Item; category?: string; className: string }) {
   const setStatus = useStore((s) => s.setStatus);
   if (isNote(item)) return <StickyNote className={`${className} size-5 shrink-0 p-0.5 text-accent`} aria-label="Note" />;
   const done = isDone(item);
-  return <Checkbox round className={className} checked={done} onChange={() => void setStatus(item.id, done ? "open" : "done")} label={done ? "Mark as open" : "Mark as done"} />;
+  return <Checkbox round className={className} checked={done} onChange={(_, box) => void (done ? setStatus(item.id, "open") : completeTask(item, centerOf(box), category))} label={done ? "Mark as open" : "Mark as done"} />;
 }
 
 // The title and what's under it. Clicking it opens the editor.
@@ -182,7 +184,7 @@ export function ItemRow({ item, ...shown }: ItemRowProps) {
 
   return (
     <li className={`group flex items-start gap-3 max-md:flex-wrap max-md:justify-end ${compact ? "py-1.5" : "py-2.5"}${endDate ? " @container" : ""}`}>
-      <RowMark item={item} className="mt-0.5" />
+      <RowMark item={item} category={shown.hideCategory} className="mt-0.5" />
       <RowText item={item} {...shown} className="max-md:basis-20" />
 
       {endDate ? (

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.32.0 - 2027-01-02
+
+- Results: the last 14, 30 or 90 days, with your current and best streak
+- Weekly goal: choose a number in Settings > Goals, and a small gauge on the Dashboard and in Results fills up. Without a goal it isn't there
+- Triage: go through the Inbox one card at a time, with buttons, keys or by dragging a card away to skip it
+- Review old tasks: the same for open tasks you haven't touched for 30 days. Keep, set a date, complete, skip or delete each one
+- Type `@` in Quick Add to pick a category. Then only the ones you picked are used, and suggestions are just shown
+- Completing a task shows a small burst in its category's color. Settings > Goals turns it off
+
 ## 0.31.0 - 2027-01-01
 
 - Dashboard cards glow in their category's color, and numbers roll when they change

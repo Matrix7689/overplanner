@@ -18,11 +18,13 @@ type Props = {
   jevError?: string;
   // Shown when nothing is selected, e.g. "It will go to the Inbox."
   emptyHint?: string;
+  // Triage: the keys 1 to 9 toggle the first nine.
+  numbered?: boolean;
 };
 
 // Suggested categories as toggleable chips. Selected chips are filled;
 // "Maybe" chips are dashed and unselected until tapped.
-export function CategoryChips({ scores, visible, isSelected, onToggle, onAdd, onOther, jevStatus, jevError, emptyHint }: Props) {
+export function CategoryChips({ scores, visible, isSelected, onToggle, onAdd, onOther, jevStatus, jevError, emptyHint, numbered }: Props) {
   const categories = useStore((s) => s.categories);
   const bySlug = new Map(categories.map((c) => [c.slug, c]));
   const addable = categories.filter((c) => !visible.includes(c.slug));
@@ -31,7 +33,7 @@ export function CategoryChips({ scores, visible, isSelected, onToggle, onAdd, on
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1.5">
-        {visible.map((slug) => {
+        {visible.map((slug, i) => {
           const c = bySlug.get(slug);
           if (!c) return null;
           const selected = isSelected(slug);
@@ -54,6 +56,11 @@ export function CategoryChips({ scores, visible, isSelected, onToggle, onAdd, on
               <CategoryIcon category={c} size="xs" />
               {c.name}
               {!selected && <span className="text-faint">· maybe</span>}
+              {numbered && i < 9 && (
+                <kbd className="hidden font-sans text-[10px] text-faint hoverable:inline" aria-hidden>
+                  {i + 1}
+                </kbd>
+              )}
             </button>
           );
         })}

@@ -1,7 +1,9 @@
 import type { LucideIcon } from "lucide-react";
+import type { Point } from "../lib/celebrate";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
-export type SwipeAction = { label: string; icon: LucideIcon; run: () => unknown; danger?: boolean };
+// `at` is where the row's checkbox is.
+export type SwipeAction = { label: string; icon: LucideIcon; run: (at: Point) => unknown; danger?: boolean };
 
 // 72px, and more with larger text.
 const actionWidth = () => 4.5 * parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -24,6 +26,10 @@ export function SwipeRow({ right, left, className = "", children }: Props) {
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const open = !dragging && x < 0;
+  const place = (): Point => {
+    const r = root.current!.getBoundingClientRect();
+    return { x: r.left + 24, y: r.top + r.height / 2 };
+  };
   const full = () => root.current?.offsetWidth || window.innerWidth;
   const width = Math.min(left.length * actionWidth(), full() * 0.75);
   const willRun = right !== null && x >= full() * COMPLETE_AT;
@@ -83,7 +89,7 @@ export function SwipeRow({ right, left, className = "", children }: Props) {
     if (willRun && right) {
       setBusy(true);
       setX(full());
-      await right.run();
+      await right.run(place());
       // Still here when it failed, or in a list that keeps finished items.
       setBusy(false);
       return setX(0);
@@ -95,7 +101,7 @@ export function SwipeRow({ right, left, className = "", children }: Props) {
 
   const run = (action: SwipeAction) => {
     setX(0);
-    void action.run();
+    void action.run(place());
   };
 
   const panel = "absolute inset-y-0 flex overflow-hidden rounded-xl";

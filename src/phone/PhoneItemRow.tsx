@@ -1,11 +1,12 @@
 import { Archive, Check, Pin, PinOff, Trash2 } from "lucide-react";
 import { isCurrent, isNote, type Item } from "../../shared/types";
 import { RowMark, RowText, type ItemRowProps } from "../components/ItemRow";
+import { completeTask } from "../lib/celebrate";
 import { useStore } from "../store/useStore";
 import { SwipeRow, type SwipeAction } from "./SwipeRow";
 
 // What swiping a task or note does: right finishes it, left offers the rest.
-export function useSwipeActions(item: Item): { right: SwipeAction | null; left: SwipeAction[] } {
+export function useSwipeActions(item: Item, category?: string): { right: SwipeAction | null; left: SwipeAction[] } {
   const setStatus = useStore((s) => s.setStatus);
   const updateItem = useStore((s) => s.updateItem);
   const deleteItem = useStore((s) => s.deleteItem);
@@ -14,7 +15,7 @@ export function useSwipeActions(item: Item): { right: SwipeAction | null; left: 
   return {
     right: isNote(item)
       ? { label: "Archive", icon: Archive, run: () => setStatus(item.id, "archived") }
-      : { label: "Done", icon: Check, run: () => setStatus(item.id, "done") },
+      : { label: "Done", icon: Check, run: (at) => completeTask(item, at, category) },
     left: [{ label: item.pinned ? "Unpin" : "Pin", icon: item.pinned ? PinOff : Pin, run: () => updateItem(item.id, { pinned: !item.pinned }) }, remove],
   };
 }
@@ -24,9 +25,9 @@ export function PhoneItemRow(props: ItemRowProps) {
   const { item } = props;
   return (
     <li>
-      <SwipeRow {...useSwipeActions(item)}>
+      <SwipeRow {...useSwipeActions(item, props.hideCategory)}>
         <div className="flex items-start gap-3 py-0.5">
-          <RowMark item={item} className="mt-3" />
+          <RowMark item={item} category={props.hideCategory} className="mt-3" />
           <RowText {...props} className="flex min-h-11 flex-col justify-center py-1.5" />
           {item.pinned && (
             <>

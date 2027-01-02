@@ -1,36 +1,46 @@
 import { useMemo, useState } from "react";
-import { isTask } from "../../shared/types";
+import { useSearchParams } from "react-router";
 import { CategoryPie, percent, type CategoryCount } from "../components/CategoryPie";
 import { PageHeader } from "../components/PageHeader";
-import { addDays, startOfWeek, toLocalISODate } from "../lib/dates";
+import { WeeklyGoal } from "../components/WeeklyGoal";
+import { addDays, toLocalISODate } from "../lib/dates";
+import { completedTasks, completedThisWeek, countPerDay, streaks } from "../lib/progress";
 import { usePhone } from "../lib/usePhone";
 import { DayChart, type DayCount } from "../ui/DayChart";
 import { RollingNumber } from "../ui/RollingNumber";
+import { Segmented } from "../ui/Segmented";
 import { useStore } from "../store/useStore";
 
-const DAYS = 14;
+const RANGES = [14, 30, 90];
 
 // Progress from completed tasks.
 export function ResultsPage() {
   const items = useStore((s) => s.items);
   const categories = useStore((s) => s.categories);
+  const goal = useStore((s) => s.settings.ui.weeklyGoal !== null);
+
+  // The chart's range is in the address, so a reload or a bookmark keeps it.
+  const [params, setParams] = useSearchParams();
+  const range = RANGES.find((n) => String(n) === params.get("days")) ?? RANGES[0];
+  const setRange = (value: string) =>
+    setParams(
+      (p) => {
+        if (value === String(RANGES[0])) p.delete("days");
+        else p.set("days", value);
+        return p;
+      },
+      { replace: true },
+    );
 
   const stats = useMemo(() => {
     // Completed tasks only; notes are never "done".
-    const done = items.filter(isTask).filter((it) => it.status === "done" && it.completedAt);
-    const weekStart = startOfWeek().toISOString();
-    const thisWeek = done.filter((it) => it.completedAt! >= weekStart).length;
-
-    const perDay = new Map<string, number>();
-    for (const it of done) {
-      const day = toLocalISODate(new Date(it.completedAt!));
-      perDay.set(day, (perDay.get(day) ?? 0) + 1);
-    }
+    const done = completedTasks(items);
+    const perDay = countPerDay(done);
     const today = new Date();
-    const days: DayCount[] = Array.from({ length: DAYS }, (_, i) => {
-      const d = addDays(today, i - DAYS + 1);
+    const days: DayCount[] = Array.from({ length: range }, (_, i) => {
+      const d = addDays(today, i - range + 1);
       const key = toLocalISODate(d);
-      const last = i === DAYS - 1;
+      const last = i === range - 1;
       return {
         key,
         short: last ? "Today" : d.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
@@ -49,24 +59,36 @@ export function ResultsPage() {
       .filter((r) => r.count > 0)
       .sort((a, b) => b.count - a.count);
 
-    return { total: done.length, thisWeek, days, byCategory };
-  }, [items, categories]);
+    return { total: done.length, thisWeek: completedThisWeek(items, today), streak: streaks(perDay.keys(), toLocalISODate(today)), days, byCategory };
+  }, [items, categories, range]);
+  const { streak } = stats;
 
   return (
     <>
       <PageHeader title="Results" subtitle="Progress from completed tasks." />
 
-      <div className="mb-8 grid grid-cols-2 gap-3 max-md:mb-4 max-md:grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]">
+      <div className="mb-8 grid grid-cols-2 lg:grid-cols-4 gap-3 max-md:mb-4 max-md:grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]">
         <Stat label="Completed this week" value={stats.thisWeek} />
         <Stat label="Completed all time" value={stats.total} />
+        <Stat label="Current streak" value={streak.current} unit={dayWord(streak.current)} detail={streak.current > 0 && !streak.today ? "Complete one today to keep it going" : undefined} />
+        <Stat label="Best streak" value={streak.best} unit={dayWord(streak.best)} />
+        {goal && (
+          <div className="card-shadow col-span-full rounded-2xl border border-line bg-card p-4">
+            <WeeklyGoal size="lg" note />
+          </div>
+        )}
       </div>
 
       <section className="mb-8 card-shadow rounded-2xl border border-line bg-card p-4">
-        <h2 className="mb-4 text-sm font-semibold text-title">Last {DAYS} days</h2>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 className="text-sm font-semibold text-title">Last {range} days</h2>
+          <Segmented label="Days shown" value={String(range)} onChange={setRange} options={RANGES.map((n) => ({ value: String(n), label: String(n) }))} />
+        </div>
         {stats.days.every((d) => d.value === 0) ? (
-          <p className="text-sm text-faint">Nothing completed in the last {DAYS} days.</p>
+          <p className="text-sm text-faint">Nothing completed in this period.</p>
         ) : (
           <DayChart
+            key={range} // a new range opens on today
             data={stats.days}
             label="Tasks completed per day"
             unit={(n) => `task${n === 1 ? "" : "s"} completed`}
@@ -144,13 +166,17 @@ function CategoryCharts({ rows }: { rows: CategoryCount[] }) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+const dayWord = (n: number) => (n === 1 ? "day" : "days");
+
+function Stat({ label, value, unit, detail }: { label: string; value: number; unit?: string; detail?: string }) {
   return (
     <div className="card-shadow rounded-2xl border border-line bg-card p-4">
       <p className="text-xs text-caption">{label}</p>
       <p className="mt-1 text-2xl font-bold tracking-tight text-title">
         <RollingNumber value={value} />
+        {unit && <span className="ml-1.5 text-sm font-medium tracking-normal text-caption">{unit}</span>}
       </p>
+      {detail && <p className="mt-1 text-xs text-caption max-md:text-[0.8125rem]">{detail}</p>}
     </div>
   );
 }

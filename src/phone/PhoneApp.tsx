@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import type { CategoryDef } from "../../shared/types";
+import { ReviewView, TriageView } from "../components/LazyPages";
 import { RowContext } from "../components/ItemRow";
 import { Unreachable } from "../components/Unreachable";
 import { useStore } from "../store/useStore";
@@ -25,7 +26,7 @@ const TABS = ["/", "/calendar", "/inbox", "/search"];
 // editor. The four tabs and Settings are the phone's own; the other pages are
 // shared with wide screens.
 export function PhoneApp() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const status = useStore((s) => s.status);
   const categories = useStore((s) => s.categories);
@@ -82,7 +83,7 @@ export function PhoneApp() {
       <main ref={scroller} className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain">
         <div ref={content} className={ready ? "px-4 pt-4 pb-6" : "h-full"}>
           <RowContext value={PhoneItemRow}>
-            <Ready><Page path={pathname} onAdd={(category) => setAdding({ category })} /></Ready>
+            <Ready><Page path={pathname} view={new URLSearchParams(search).get("view")} onAdd={(category) => setAdding({ category })} /></Ready>
           </RowContext>
         </div>
       </main>
@@ -100,7 +101,9 @@ export function PhoneApp() {
   );
 }
 
-function Page({ path, onAdd }: { path: string; onAdd: (category?: CategoryDef) => void }) {
+function Page({ path, view, onAdd }: { path: string; view: string | null; onAdd: (category?: CategoryDef) => void }) {
+  if (path === "/" && view === "review") return <ReviewView />;
+  if (path === "/inbox" && view === "triage") return <TriageView />;
   if (path === "/") return <Home onAdd={onAdd} />;
   if (path === "/calendar") return <Agenda onAdd={() => onAdd()} />;
   if (path === "/inbox") return <Inbox />;

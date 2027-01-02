@@ -184,7 +184,7 @@ function Row({ row: { category, tasks, noteCount }, open, onToggle, onAdd }: Row
         <div id={panelId} className="border-t border-line">
           {tasks.length > 0 && (
             <div className="px-3.5">
-              <ItemList items={tasks} showCategories={false} showText={false} />
+              <ItemList items={tasks} showCategories={false} hideCategory={category?.slug} showText={false} />
             </div>
           )}
           <div className={`flex flex-wrap items-center justify-between px-1.5 text-sm font-medium ${tasks.length > 0 ? "border-t border-line" : ""}`}>

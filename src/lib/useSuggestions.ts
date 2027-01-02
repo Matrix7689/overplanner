@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Classification, ClassifyResult, JevCallStatus } from "../../shared/types";
 import { useStore } from "../store/useStore";
 import { api } from "./api";
+import { unrejected } from "./filing";
 
 const KEYWORD_DELAY_MS = 250;
 const JEV_DELAY_MS = 900;
@@ -13,7 +14,11 @@ export type JevUiStatus = "idle" | "pending" | JevCallStatus;
 
 // Categories turned on or off by hand.
 export type Overrides = Record<string, boolean>;
-type Held = { overrides: Overrides; setOverrides: (next: (current: Overrides) => Overrides) => void };
+type Held = {
+  overrides: Overrides;
+  setOverrides: (next: (current: Overrides) => Overrides) => void;
+  onlyByHand?: boolean; // suggestions show, but none is selected for you
+};
 
 // Category suggestions for a piece of text, following the spec's flow:
 // keyword rules come back almost at once, then JEV refines them (after a
@@ -91,7 +96,7 @@ export function useSuggestions(text: string, { autoJev, held, offline }: { autoJ
   const scores = useMemo(() => shown?.scores ?? {}, [shown]);
 
   const selectedIn = (slug: string, from: Record<string, number>) =>
-    overrides[slug] ?? (from[slug] ?? 0) >= settings.autoSelectThreshold;
+    overrides[slug] ?? (!held?.onlyByHand && (from[slug] ?? 0) >= settings.autoSelectThreshold);
   const isSelected = (slug: string) => selectedIn(slug, scores);
 
   // Chips to show: anything at or above "Maybe", plus categories the user
@@ -140,10 +145,9 @@ export function useSuggestions(text: string, { autoJev, held, offline }: { autoJ
       const from = result?.scores ?? {};
       const slugs = new Set(Object.keys(from).filter((s) => from[s] >= settings.maybeThreshold));
       for (const [slug, on] of Object.entries(overrides)) if (on) slugs.add(slug);
-      return {
-        categories: [...slugs].filter((s) => selectedIn(s, from)),
-        classification: result ? { method: result.method, scores: from } : { method: "manual", scores: {} },
-      };
+      const categories = [...slugs].filter((s) => selectedIn(s, from));
+      const scores = held?.onlyByHand ? unrejected(from, categories, settings.autoSelectThreshold) : from;
+      return { categories, classification: result ? { method: result.method, scores } : { method: "manual", scores: {} } };
     },
   };
 }

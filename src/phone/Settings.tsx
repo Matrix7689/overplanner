@@ -7,6 +7,7 @@ import { BackupSection } from "../pages/settings/BackupSection";
 import { CategoriesSection } from "../pages/settings/CategoriesSection";
 import { ClassificationSection } from "../pages/settings/ClassificationSection";
 import { FontSection } from "../pages/settings/FontSection";
+import { GoalsSection } from "../pages/settings/GoalsSection";
 import { IntegrationsSection } from "../pages/settings/IntegrationsSection";
 import { JevSection } from "../pages/settings/JevSection";
 import { SECTIONS, sectionId } from "../pages/settings/sections";
@@ -21,6 +22,7 @@ const SCREENS: Record<string, ComponentType> = {
   Font: FontSection,
   Categories: CategoriesSection,
   "Classification thresholds": ClassificationSection,
+  Goals: GoalsSection,
   Backup: BackupSection,
   JEV: JevSection,
   Integrations: IntegrationsSection,
@@ -97,6 +99,7 @@ function SettingsList() {
           <List>
             {row("Categories", categories.length)}
             {row("Classification thresholds")}
+            {row("Goals", ui.weeklyGoal === null ? "Off" : `${ui.weeklyGoal} a week`)}
           </List>
         </Group>
         <Group title="Data and connections">

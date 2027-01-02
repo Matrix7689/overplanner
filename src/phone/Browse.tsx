@@ -1,10 +1,11 @@
-import { CloudUpload, Plus, Search, Settings, SlidersHorizontal, TrendingUp, X } from "lucide-react";
+import { CloudUpload, History, Plus, Search, Settings, SlidersHorizontal, TrendingUp, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router";
 import { isNote, type CategoryDef, type Item } from "../../shared/types";
 import { CategoryEditor } from "../components/CategoryEditor";
 import { CategoryIcon } from "../components/CategoryIcon";
 import { ItemList } from "../components/ItemRow";
+import { useReviewCount } from "../components/ReviewLink";
 import { backupLabel, browseTiles } from "../lib/phoneHome";
 import { categoryFuse, categorySubtitle, destinationFuse, PHONE_PAGES, PHONE_SETTINGS } from "../lib/searchEverything";
 import { FILTER_KEYS, useItemSearch } from "../lib/useItemSearch";
@@ -201,6 +202,8 @@ function Everything() {
   const [adding, setAdding] = useState(false);
   const tiles = useMemo(() => browseTiles(categories, items, savedOrder), [categories, items, savedOrder]);
 
+  const old = useReviewCount();
+
   useEffect(() => void refreshBackup(), [refreshBackup]);
   const status = backup && backupLabel(backup);
   const tile = `card-shadow flex min-h-14 w-full items-center gap-2.5 rounded-2xl border bg-card px-2.5 py-1.5 text-left ${FOCUS}`;
@@ -210,6 +213,7 @@ function Everything() {
       <div className="mt-4">
         <List>
           <LinkRow to="/results" icon={<Glyph icon={TrendingUp} />} title="Results" />
+          {old > 0 && <LinkRow to="/?view=review" icon={<Glyph icon={History} />} title="Review old tasks" end={<span className="text-caption tabular-nums">{old}</span>} />}
         </List>
       </div>
 

@@ -238,6 +238,8 @@ export const FontSchema = z.enum(["plus-jakarta-sans", "inter", "dm-sans", "nuni
 // attention, or one expandable row per category.
 export const DashboardLayoutSchema = z.enum(["grid", "agenda", "compact"]);
 
+const WeeklyGoalSchema = z.number().int().min(1).max(200);
+
 const UiSchema = z.looseObject({
   theme: ThemeSchema.default("system"),
   font: FontSchema.default("plus-jakarta-sans"),
@@ -249,6 +251,8 @@ const UiSchema = z.looseObject({
   dashboardOrder: z.array(z.string()).default([]),
   dashboardLayout: DashboardLayoutSchema.default("grid"),
   dashboardExpanded: z.array(z.string()).default([]), // category slugs open in the compact layout
+  celebrate: z.boolean().default(true), // a small burst when a task is completed
+  weeklyGoal: WeeklyGoalSchema.nullable().default(null), // tasks per week, or null for off
 });
 
 const SettingsBaseSchema = z.object({
@@ -279,6 +283,8 @@ const UiPatchSchema = z.looseObject({
   dashboardOrder: z.array(z.string()).optional(),
   dashboardLayout: DashboardLayoutSchema.optional(),
   dashboardExpanded: z.array(z.string()).optional(),
+  celebrate: z.boolean().optional(),
+  weeklyGoal: WeeklyGoalSchema.nullable().optional(),
 });
 
 export const SettingsPatchSchema = SettingsBaseSchema.omit({ ui: true }).extend({ ui: UiPatchSchema }).strict().partial();

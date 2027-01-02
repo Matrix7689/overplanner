@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ChecklistEntry, Item } from "../../shared/types";
 import { CategoryIcon } from "../components/CategoryIcon";
 import { LazyMarkdown as Markdown } from "../components/LazyMarkdown";
+import { celebrate, centerOf } from "../lib/celebrate";
 import { COPY_LABELS, itemAsText, useCopy } from "../lib/clipboard";
 import { formatDueLabel } from "../lib/dates";
 import { newId } from "../lib/id";
@@ -86,7 +87,7 @@ function Editor({ item, keyboard, onClose }: { item: Item; keyboard: boolean; on
   };
   useBackLayer(true, () => void requestClose());
 
-  const send = async (status?: "open" | "done" | "active" | "archived") => {
+  const send = async (status?: "open" | "done" | "active" | "archived", button?: Element) => {
     if (saving || (!status && !dirty)) return;
     if (!valid) {
       setError("A task needs a title.");
@@ -94,9 +95,12 @@ function Editor({ item, keyboard, onClose }: { item: Item; keyboard: boolean; on
     }
     setSaving(true);
     setError(null);
+    const at = button && centerOf(button);
     const saved = await updateItem(item.id, status ? { ...patch, status } : patch, setError);
     setSaving(false);
-    if (saved) onClose();
+    if (!saved) return;
+    if (status === "done" && at) celebrate(at, saved.categories[0]);
+    onClose();
   };
 
   return (
@@ -194,7 +198,7 @@ function Editor({ item, keyboard, onClose }: { item: Item; keyboard: boolean; on
           {!keyboard && (
             <div className="flex gap-2 border-t border-line bg-surface px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
               {(item.kind === "note") === note ? (
-                <Button className="min-w-0 flex-1 max-md:h-12" disabled={saving} onClick={() => void send(note ? (finished ? "active" : "archived") : finished ? "open" : "done")}>
+                <Button className="min-w-0 flex-1 max-md:h-12" disabled={saving} onClick={(e) => void send(note ? (finished ? "active" : "archived") : finished ? "open" : "done", e.currentTarget)}>
                   {note ? (finished ? "Unarchive" : "Archive") : finished ? "Mark as open" : "Mark as done"}
                 </Button>
               ) : (

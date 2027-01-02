@@ -8,8 +8,8 @@ Screens narrower than 48rem get a phone view (`src/phone/`) at the same address:
 
 - **Home:** Overdue, Today and Pinned filters, then one row per category that opens in place
 - **Agenda:** what `/calendar` shows on phones. Tasks by due date, then pinned and the 10 newest without a date
-- **Inbox:** one tap files an item in its best suggested category
-- **Browse:** what `/search` shows on phones. Search, filters, Results, every category and list, Settings and backup status
+- **Inbox:** one tap files an item in its best suggested category. Triage goes through them one at a time
+- **Browse:** what `/search` shows on phones. Search, filters, Results, old tasks to review, every category and list, Settings and backup status
 - **Swiping:** right completes a task or archives a note, left pins or deletes. The same actions are in the editor
 
 If the PC can't be reached, it says so and links to Capture.
@@ -64,6 +64,26 @@ Settings come from environment variables or a `.env` file in the project root (g
 
 Quick Add, and Add on phones, ask JEV after a short pause in typing. In the Inbox, items get keyword suggestions at once and "Ask JEV" on demand.
 
+After picking a category with `@`, only the ones chosen by hand are saved. Strong suggestions are still shown, but leaving them out isn't recorded as a correction.
+
+## Triage and review
+
+The Inbox's Triage (`/inbox?view=triage`) and "Review old tasks" (`/?view=review`) show one card at a time. Old tasks are open, without a due date or overdue, and not changed for more than 30 days. Tasks that are only in lists are left out unless "Include lists" is on. They come 20 at a time, the oldest first. Keep only updates the task's `updatedAt`, so it comes back 30 days later.
+
+| Key | Triage | Review |
+| --- | --- | --- |
+| `F` / `K` | File | Keep |
+| `1` to `9` | Turn a category on or off | |
+| `N` / `T` | Turn into a note | Set a date |
+| `X` | | Done |
+| `S` or Right | Skip | Skip |
+| `D` | Delete | Delete |
+| `Esc` | Leave | Leave |
+
+## Results
+
+A streak is the number of days in a row with at least one completed task. It still counts today if yesterday had one. Weeks start on Monday. Notes never count, and imported tasks that were already done do.
+
 ## Undo
 
 Completing, archiving, deleting, and filing from the Inbox can be undone for 6 seconds, with the button in the message or `Ctrl+Z`. A delete is only sent to the server after that time. Once it's sent, the item can't be restored in the app.
@@ -89,7 +109,7 @@ All data is in `data/`:
 - `categories.json` your categories and lists. Created on first run from [defaults/categories.json](../defaults/categories.json), then yours to change in Settings. Each has an `icon`, a name from [shared/categoryIcons.ts](../shared/categoryIcons.ts). Blank icons are filled when the server starts, after saving a copy as `categories.before-icons-….json`
 - `categories/<slug>.json` items, one file per category or list. An item with several categories is stored once, in the file of its first category
 - `inbox.json` items with no category
-- `settings.json` thresholds, backup path, UI preferences (`ui.theme`: `system`, `light` or `dark`; `ui.font`; `ui.customPalette`: six HEX colors, or `null` for the Mocha preset (the default; the others are in `src/lib/palette.ts`); `ui.sidebarCollapsed`; `ui.collapsedSections`; `ui.dashboardOrder`; `ui.dashboardLayout`: `grid`, `agenda` or `compact`, on wide screens only; `ui.dashboardExpanded`: category slugs open in the compact layout, on wide screens only)
+- `settings.json` thresholds, backup path, UI preferences (`ui.theme`: `system`, `light` or `dark`; `ui.font`; `ui.customPalette`: six HEX colors, or `null` for the Mocha preset (the default; the others are in `src/lib/palette.ts`); `ui.sidebarCollapsed`; `ui.collapsedSections`; `ui.dashboardOrder`; `ui.dashboardLayout`: `grid`, `agenda` or `compact`, on wide screens only; `ui.dashboardExpanded`: category slugs open in the compact layout, on wide screens only; `ui.weeklyGoal`: 1 to 200 tasks, or `null` for none; `ui.celebrate`: the burst for completed tasks)
 - `feedback.json` classification corrections
 - `backup.json` outcome of the last backups
 

@@ -2,6 +2,7 @@ import { Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { displayTitle, isNote, itemText, type Classification, type Item } from "../../shared/types";
 import { JevLine } from "../components/CategoryChips";
+import { TriageLink } from "../components/TriageLink";
 import { filingScores } from "../lib/filing";
 import { useSuggestions } from "../lib/useSuggestions";
 import { inboxItems, useStore } from "../store/useStore";
@@ -27,9 +28,12 @@ export function Inbox() {
 
   return (
     <>
-      <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-tight text-title outline-none">
-        Inbox
-      </h1>
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
+        <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-tight text-title outline-none">
+          Inbox
+        </h1>
+        {inbox.length > 0 && <TriageLink />}
+      </div>
       {inbox.length === 0 ? (
         <p className="py-16 text-center text-sm text-caption">Inbox zero.</p>
       ) : (
@@ -111,7 +115,7 @@ function Card({ item, settled, onMoved }: { item: Item; settled: () => boolean; 
             </Button>
           </>
         ) : (
-          <Button variant="outlined" className="flex-1" disabled={saving} onClick={openPicker}>
+          <Button variant="outlined" className="h-auto min-h-11 min-w-0 flex-1" disabled={saving} onClick={openPicker}>
             Choose a category
           </Button>
         )}

@@ -2,7 +2,7 @@ import { SpringCheck } from "./reactbits/SpringCheck";
 
 type Props = {
   checked: boolean;
-  onChange: (checked: boolean) => void;
+  onChange: (checked: boolean, box: Element) => void;
   round?: boolean;
   label: string;
   className?: string;

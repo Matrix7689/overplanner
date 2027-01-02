@@ -13,7 +13,7 @@ export function LayoutPicker() {
   const layout = useStore((s) => s.settings.ui.dashboardLayout);
   const updateSettings = useStore((s) => s.updateSettings);
 
-  if (pathname !== "/" || !ready) return null;
+  if (pathname !== "/" || !ready || new URLSearchParams(search).get("view") === "review") return null;
 
   const change = (value: string) => {
     updateSettings({ ui: { dashboardLayout: value as DashboardLayout } });

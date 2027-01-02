@@ -68,9 +68,11 @@ A self-hosted task and notes app, built as an alternative to Google Keep. It run
 ## Features
 
 - Tasks with due dates, notes, checklists and pins
-- Categories and lists with their own icons and colors, suggested as you type
+- Categories and lists with their own icons and colors, suggested as you type or picked with `@`
 - A dashboard with three layouts: a grid of cards, an agenda by due date, or a compact list. Drag cards and rows to reorder them
-- A calendar, progress charts and search across everything (`Ctrl+K`)
+- Progress charts with streaks and an optional weekly goal
+- Go through the Inbox or old tasks one card at a time
+- A calendar and search across everything (`Ctrl+K`)
 - Undo after completing, archiving, deleting or filing something
 - Light and dark modes, color themes you can change, and a choice of fonts
 - A phone view with swipe actions that you can add to your home screen, and a separate capture app that works offline
@@ -184,7 +186,7 @@ npm test
 
 The checkboxes, switches, segmented controls, sliders, tooltips, menu highlight,
 shiny buttons, branch lines, fiber background, card glow, rolling numbers, progress
-marks, loader and daily chart are adapted from [ReactBits](https://reactbits.dev) by
+marks, loader, daily chart, goal gauge, `@` list and completion burst are adapted from [ReactBits](https://reactbits.dev) by
 [David Haz](https://github.com/DavidHDev).
 
 ## License

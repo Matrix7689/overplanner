@@ -7,6 +7,7 @@ import { BackupSection } from "./settings/BackupSection";
 import { CategoriesSection } from "./settings/CategoriesSection";
 import { ClassificationSection } from "./settings/ClassificationSection";
 import { FontSection } from "./settings/FontSection";
+import { GoalsSection } from "./settings/GoalsSection";
 import { IntegrationsSection } from "./settings/IntegrationsSection";
 import { JevSection } from "./settings/JevSection";
 import { SECTIONS, sectionId } from "./settings/sections";
@@ -33,6 +34,7 @@ export function SettingsPage() {
           <FontSection />
           <ThemeColorsSection />
           <ClassificationSection />
+          <GoalsSection />
           <BackupSection />
           <JevSection />
           <IntegrationsSection />

@@ -1,15 +1,22 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { isNote, isTask } from "../../shared/types";
 import { AgendaLayout } from "../components/dashboard/AgendaLayout";
 import { CompactLayout } from "../components/dashboard/CompactLayout";
 import { GridLayout } from "../components/dashboard/GridLayout";
 import { SlimHeader } from "../components/dashboard/SlimHeader";
+import { ReviewView } from "../components/LazyPages";
 import type { CategoryCard } from "../components/dashboard/types";
 import { inSavedOrder } from "../lib/agenda";
 import { inCategories, useStore, withDescendants } from "../store/useStore";
 
-// Owns what the layouts share and shows the one picked in Settings.
 export function DashboardPage() {
+  const [params] = useSearchParams();
+  return params.get("view") === "review" ? <ReviewView /> : <Dashboard />;
+}
+
+// Owns what the layouts share and shows the one picked in Settings.
+function Dashboard() {
   const categories = useStore((s) => s.categories);
   const items = useStore((s) => s.items);
   const layout = useStore((s) => s.settings.ui.dashboardLayout);
