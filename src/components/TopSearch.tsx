@@ -1,4 +1,4 @@
-import { Loader2, Search, StickyNote, X } from "lucide-react";
+import { Search, StickyNote, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router";
 import { displayTitle, isNote, type CategoryDef, type Item } from "../../shared/types";
@@ -7,6 +7,7 @@ import { categoryFuse as fuseFor, categorySubtitle, destinationFuse, itemSubtitl
 import { withoutHidden } from "../lib/pendingDeletes";
 import { useStore } from "../store/useStore";
 import { CategoryIcon } from "./CategoryIcon";
+import { StatusMark } from "../ui/StatusMark";
 
 const PER_GROUP = 5;
 
@@ -212,7 +213,7 @@ export function TopSearch() {
           aria-label="Search"
           className="m-1 flex items-center rounded-lg bg-soft p-1.5 text-body transition-colors hover:text-title focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
         >
-          {loading ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
+          {loading ? <StatusMark status="running" className="size-4" /> : <Search className="size-4" />}
         </button>
       </form>
 

@@ -1,10 +1,12 @@
-import { CloudUpload, Loader2 } from "lucide-react";
+import { CloudUpload } from "lucide-react";
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { backupFailed } from "../lib/backup";
 import { formatDateTime } from "../lib/dates";
 import { useStore } from "../store/useStore";
 import { Button } from "../ui/Button";
+import { StatusMark } from "../ui/StatusMark";
+import { useBackupMark } from "./useBackupMark";
 
 const REFRESH_MS = 60_000;
 
@@ -15,6 +17,7 @@ export function BackupStatus() {
   const backup = useStore((s) => s.backup);
   const refresh = useStore((s) => s.refreshBackup);
   const forceBackup = useStore((s) => s.forceBackup);
+  const mark = useBackupMark(backup);
 
   // Scheduled backups happen in the background, and this stays on screen.
   useEffect(() => {
@@ -68,7 +71,7 @@ export function BackupStatus() {
         disabled={!backup.configured || backup.running}
         className={failed && !backup.running ? "border-warn text-warn lg:border-line lg:text-title" : ""}
       >
-        {backup.running ? <Loader2 className="size-3.5 animate-spin" /> : <CloudUpload className="size-3.5" />}
+        {mark ? <StatusMark status={mark} /> : <CloudUpload className="size-3.5" />}
         <span className="hidden sm:inline">Force Backup</span>
       </Button>
     </div>

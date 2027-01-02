@@ -218,7 +218,9 @@ One card per item: the text, "Shared" if it was, then the buttons. Tapping the t
 - **Counts are open tasks including subcategories, the same as on Home,** so a category never shows two different numbers. The PC's sidebar also counts notes and leaves out subcategories, so its numbers can differ, as they already do from the Dashboard's.
 - A last tile, "New category or list", opens the category editor. The slide-out menu had this.
 
-**Below:** Results, Settings, and Backup with its status: "Today, 12:00 PM", "Backing up…", "Off", or "Failed" in the warning colour. Backup opens its Settings section, where "Back up now" is.
+**Above the tiles:** Results (moved up from below them in 0.31.0, where it took a screen of scrolling to reach).
+
+**Below:** Settings, and Backup with its status: "Today, 12:00 PM", "Backing up…", "Off", or "Failed" in the warning colour. Backup opens its Settings section, where "Back up now" is.
 
 ### 5.6 Edit
 

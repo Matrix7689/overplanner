@@ -1,9 +1,10 @@
-import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
+import { useBackupMark } from "../../components/useBackupMark";
 import { backupFailed } from "../../lib/backup";
 import { formatDateTime } from "../../lib/dates";
 import { useStore } from "../../store/useStore";
 import { Button } from "../../ui/Button";
+import { StatusMark } from "../../ui/StatusMark";
 import { Section, Status } from "./parts";
 
 export function BackupSection() {
@@ -12,6 +13,7 @@ export function BackupSection() {
   const backup = useStore((s) => s.backup);
   const refresh = useStore((s) => s.refreshBackup);
   const forceBackup = useStore((s) => s.forceBackup);
+  const mark = useBackupMark(backup);
 
   useEffect(() => {
     void refresh();
@@ -64,7 +66,7 @@ export function BackupSection() {
             value={backup.configured && backup.nextRunAt ? formatDateTime(backup.nextRunAt) : "Off until a folder is set"}
           />
           <Button variant="outlined" size="sm" onClick={() => void forceBackup()} disabled={!backup.configured || backup.running}>
-            {backup.running && <Loader2 className="size-3.5 animate-spin" />}
+            {mark && <StatusMark status={mark} />}
             Back up now
           </Button>
         </div>

@@ -4,6 +4,8 @@ import { CategoryPie, percent, type CategoryCount } from "../components/Category
 import { PageHeader } from "../components/PageHeader";
 import { addDays, startOfWeek, toLocalISODate } from "../lib/dates";
 import { usePhone } from "../lib/usePhone";
+import { DayChart, type DayCount } from "../ui/DayChart";
+import { RollingNumber } from "../ui/RollingNumber";
 import { useStore } from "../store/useStore";
 
 const DAYS = 14;
@@ -25,10 +27,16 @@ export function ResultsPage() {
       perDay.set(day, (perDay.get(day) ?? 0) + 1);
     }
     const today = new Date();
-    const days = Array.from({ length: DAYS }, (_, i) => {
+    const days: DayCount[] = Array.from({ length: DAYS }, (_, i) => {
       const d = addDays(today, i - DAYS + 1);
       const key = toLocalISODate(d);
-      return { key, label: d.toLocaleDateString(undefined, { weekday: "narrow" }), count: perDay.get(key) ?? 0 };
+      const last = i === DAYS - 1;
+      return {
+        key,
+        short: last ? "Today" : d.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+        long: last ? "today" : d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }),
+        value: perDay.get(key) ?? 0,
+      };
     });
 
     const byCategory: CategoryCount[] = categories
@@ -44,8 +52,6 @@ export function ResultsPage() {
     return { total: done.length, thisWeek, days, byCategory };
   }, [items, categories]);
 
-  const maxDay = Math.max(1, ...stats.days.map((d) => d.count));
-
   return (
     <>
       <PageHeader title="Results" subtitle="Progress from completed tasks." />
@@ -57,19 +63,15 @@ export function ResultsPage() {
 
       <section className="mb-8 card-shadow rounded-2xl border border-line bg-card p-4">
         <h2 className="mb-4 text-sm font-semibold text-title">Last {DAYS} days</h2>
-        <div className="flex h-32 gap-1.5">
-          {stats.days.map((d) => (
-            <div key={d.key} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${d.key}: ${d.count}`}>
-              <div className="flex w-full flex-1 items-end">
-                <div
-                  className="w-full rounded-t bg-accent"
-                  style={{ height: `${(d.count / maxDay) * 100}%`, minHeight: d.count ? 4 : 0 }}
-                />
-              </div>
-              <span className="text-[10px] text-faint max-md:text-xs">{d.label}</span>
-            </div>
-          ))}
-        </div>
+        {stats.days.every((d) => d.value === 0) ? (
+          <p className="text-sm text-faint">Nothing completed in the last {DAYS} days.</p>
+        ) : (
+          <DayChart
+            data={stats.days}
+            label="Tasks completed per day"
+            unit={(n) => `task${n === 1 ? "" : "s"} completed`}
+          />
+        )}
       </section>
 
       <section className="card-shadow rounded-2xl border border-line bg-card p-4">
@@ -142,11 +144,13 @@ function CategoryCharts({ rows }: { rows: CategoryCount[] }) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: number | string }) {
+function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="card-shadow rounded-2xl border border-line bg-card p-4">
       <p className="text-xs text-caption">{label}</p>
-      <p className="mt-1 text-2xl font-bold tracking-tight text-title">{value}</p>
+      <p className="mt-1 text-2xl font-bold tracking-tight text-title">
+        <RollingNumber value={value} />
+      </p>
     </div>
   );
 }

@@ -207,6 +207,12 @@ function Everything() {
 
   return (
     <>
+      <div className="mt-4">
+        <List>
+          <LinkRow to="/results" icon={<Glyph icon={TrendingUp} />} title="Results" />
+        </List>
+      </div>
+
       <h2 className="sr-only">Categories and lists</h2>
       <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-2">
         {tiles.map(({ category, parent, count }) => (
@@ -237,7 +243,6 @@ function Everything() {
       <h2 className="sr-only">More</h2>
       <div className="mt-4">
         <List>
-          <LinkRow to="/results" icon={<Glyph icon={TrendingUp} />} title="Results" />
           <LinkRow to="/settings" icon={<Glyph icon={Settings} />} title="Settings" />
           <LinkRow
             to="/settings#backup"

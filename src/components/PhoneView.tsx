@@ -1,6 +1,7 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { api } from "../lib/api";
 import { Unreachable } from "./Unreachable";
+import { Loading } from "../ui/Loading";
 
 let loading: Promise<ComponentType> | null = null;
 
@@ -42,5 +43,5 @@ export function PhoneView() {
 
   if (App) return <App />;
   if (failed) return <div className="h-dvh overflow-y-auto"><Unreachable onRetry={() => void retry()} /></div>;
-  return <p className="py-20 text-center text-sm text-caption">Loading…</p>;
+  return <Loading />;
 }

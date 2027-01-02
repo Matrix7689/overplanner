@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.31.0 - 2027-01-01
+
+- Dashboard cards glow in their category's color, and numbers roll when they change
+- Results: a chart you can scrub through, day by day, with the mouse, a finger or the arrow keys
+- Force Backup shows a tick when the backup is done, or a cross when it failed
+- Phones: Results is at the top of Browse, above the categories
+- Results and Settings are separate downloads, so the app itself is a little smaller
+
 ## 0.30.0 - 2026-12-31
 
 - Phones: Overplanner can be added to the home screen, next to Capture, with its own icon

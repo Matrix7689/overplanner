@@ -17,7 +17,8 @@ type Props = {
   ids: string[];
   onReorder: (ids: string[]) => void;
   // `dragged` is true for the card being dragged, both in its place and under the pointer.
-  renderCard: (id: string, dragged: boolean) => ReactNode;
+  // `dragging` is true for every card while any of them is.
+  renderCard: (id: string, dragged: boolean, dragging: boolean) => ReactNode;
   variant?: "cards" | "rows";
 };
 
@@ -89,14 +90,14 @@ export function SortableCardGrid({ ids, onReorder, renderCard, variant = "cards"
           <div key={i} className={`flex min-w-0 flex-col ${rows ? "gap-2" : "gap-4"}`}>
             {col.map((id) => (
               <SortableCard key={id} id={id} placeholder={id === activeId}>
-                {renderCard(id, id === activeId)}
+                {renderCard(id, id === activeId, activeId !== null)}
               </SortableCard>
             ))}
           </div>
         ))}
       </div>
       <DragOverlay dropAnimation={null}>
-        {activeId ? <div className="pop-shadow rotate-1 cursor-grabbing rounded-2xl">{renderCard(activeId, true)}</div> : null}
+        {activeId ? <div className="pop-shadow rotate-1 cursor-grabbing rounded-2xl">{renderCard(activeId, true, true)}</div> : null}
       </DragOverlay>
     </DndContext>
   );

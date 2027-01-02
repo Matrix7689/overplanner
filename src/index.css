@@ -48,6 +48,10 @@
     from { transform: translateY(100%); }
     to { transform: none; }
   }
+  @keyframes lattice-on {
+    0%, 62%, 100% { opacity: 0.15; transform: scale(0.78); }
+    18%, 42% { opacity: 1; transform: none; }
+  }
   @keyframes time-left {
     to { transform: scaleX(0); }
   }

@@ -1,10 +1,10 @@
-import { Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import type { ClassifyResult } from "../../../shared/types";
 import { api } from "../../lib/api";
 import { formatDateTime } from "../../lib/dates";
 import { useStore } from "../../store/useStore";
 import { Button } from "../../ui/Button";
+import { StatusMark } from "../../ui/StatusMark";
 import { Section, Status } from "./parts";
 
 const SAMPLE_TEXT = "Pick up Ethiopian beans before the Portland trip";
@@ -72,7 +72,7 @@ export function JevSection() {
               aria-label="Test text"
             />
             <Button type="submit" variant="outlined" size="sm" disabled={testing || !text.trim()}>
-              {testing && <Loader2 className="size-3.5 animate-spin" />}
+              {testing && <StatusMark status="running" />}
               Test
             </Button>
           </div>

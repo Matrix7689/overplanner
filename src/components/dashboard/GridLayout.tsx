@@ -3,6 +3,8 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { isTask, type CategoryDef, type Item } from "../../../shared/types";
 import { inboxItems, useStore } from "../../store/useStore";
+import { RollingNumber } from "../../ui/RollingNumber";
+import { GlowCard } from "../../ui/GlowCard";
 import { CategoryIcon } from "../CategoryIcon";
 import { CategoryPie, percent, type CategoryCount } from "../CategoryPie";
 import { ItemList } from "../ItemRow";
@@ -89,9 +91,9 @@ export function GridLayout({ cards, onReorder, pinnedOnly, onTogglePinned }: Pro
           <SortableCardGrid
             ids={cards.map((c) => c.category.slug)}
             onReorder={onReorder}
-            renderCard={(slug) => {
+            renderCard={(slug, _dragged, dragging) => {
               const card = cardsBySlug.get(slug)!;
-              return <Swimlane category={card.category} items={card.items} noteCount={card.noteCount} />;
+              return <Swimlane category={card.category} items={card.items} noteCount={card.noteCount} glow={!dragging} />;
             }}
           />
         )}
@@ -152,7 +154,9 @@ function Stat({ to, icon, label, value, detail }: { to?: string; icon: ReactNode
         <span className="min-w-0 leading-tight">{label}</span>
       </span>
       <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-        <span className="text-2xl font-bold tracking-tight text-title">{value}</span>
+        <span className="text-2xl font-bold tracking-tight text-title">
+          <RollingNumber value={value} />
+        </span>
         {detail && <span className="max-w-full truncate text-sm font-semibold text-body" title={detail}>{detail}</span>}
       </span>
     </>
@@ -166,12 +170,18 @@ function Stat({ to, icon, label, value, detail }: { to?: string; icon: ReactNode
   );
 }
 
-function Swimlane({ category, items, noteCount }: { category: CategoryDef; items: Item[]; noteCount: number }) {
+type SwimlaneProps = { category: CategoryDef; items: Item[]; noteCount: number; glow: boolean };
+
+function Swimlane({ category, items, noteCount, glow }: SwimlaneProps) {
   const shown = items.slice(0, LANE_LIMIT);
   const more = items.length - shown.length;
 
   return (
-    <div className="card-shadow flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/50">
+    <GlowCard
+      color={category.color}
+      disabled={!glow}
+      className="card-shadow flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/50"
+    >
       {/* draggable={false}: links would otherwise start the browser's own
           link drag instead of moving the card. The wash of the category's
           colour is where a background photo can go later. */}
@@ -213,7 +223,7 @@ function Swimlane({ category, items, noteCount }: { category: CategoryDef; items
           )}
         </div>
       )}
-    </div>
+    </GlowCard>
   );
 }
 

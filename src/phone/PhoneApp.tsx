@@ -17,6 +17,7 @@ import { PhoneItemRow } from "./PhoneItemRow";
 import { Settings } from "./Settings";
 import { useKeyboard } from "./useKeyboard";
 import { useScrollMemory } from "./useScrollMemory";
+import { Loading } from "../ui/Loading";
 
 const TABS = ["/", "/calendar", "/inbox", "/search"];
 
@@ -122,7 +123,7 @@ function Ready({ children }: { children: ReactNode }) {
       <Unreachable title="Couldn't load your tasks" detail={loadError} onRetry={() => void load()} />
     );
   }
-  return <p className="py-20 text-center text-sm text-caption">Loading…</p>;
+  return <Loading />;
 }
 
 // The lists are still there, but may be old.

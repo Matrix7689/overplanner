@@ -6,6 +6,7 @@ import { useStore } from "../store/useStore";
 import { Backdrop } from "../ui/Backdrop";
 import { Button } from "../ui/Button";
 import { ConfirmHost } from "../ui/Confirm";
+import { Loading } from "../ui/Loading";
 import { useMediaQuery } from "../ui/reactbits/environment";
 import { Toasts } from "../ui/Toasts";
 import { TooltipProvider } from "../ui/Tooltip";
@@ -84,7 +85,7 @@ function Content() {
   const loadError = useStore((s) => s.loadError);
   const load = useStore((s) => s.load);
 
-  if (status === "loading") return <p className="py-20 text-center text-sm text-faint">Loading…</p>;
+  if (status === "loading") return <Loading />;
 
   if (status === "error") {
     return (

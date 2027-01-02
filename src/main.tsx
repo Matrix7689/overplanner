@@ -14,10 +14,13 @@ import "@fontsource-variable/lora";
 import "@fontsource-variable/nunito";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./index.css";
+import { preloadPages } from "./components/LazyPages";
 
 void useStore.getState().load();
 dropStaleBackLayers();
 if (isPhone()) loadPhoneApp().catch(() => {}); // PhoneView shows the failure
+
+setTimeout(() => preloadPages(isPhone()), 3000);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

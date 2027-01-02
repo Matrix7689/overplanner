@@ -1,9 +1,10 @@
-import { Check, Loader2, Plus, Sparkles } from "lucide-react";
+import { Check, Plus, Sparkles } from "lucide-react";
 import type { JevUiStatus } from "../lib/useSuggestions";
 import { useStore } from "../store/useStore";
 import { Button } from "../ui/Button";
 import { Select } from "../ui/Select";
 import { CategoryIcon, categoryOption } from "./CategoryIcon";
+import { StatusMark } from "../ui/StatusMark";
 
 type Props = {
   scores: Record<string, number>;
@@ -84,7 +85,7 @@ export function JevLine({ status, error }: { status: JevUiStatus; error?: string
   if (status === "pending") {
     return (
       <p className="flex items-center gap-1 text-xs text-faint">
-        <Loader2 className="size-3 animate-spin" /> Asking JEV…
+        <StatusMark status="running" className="size-3" /> Asking JEV…
       </p>
     );
   }

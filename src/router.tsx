@@ -6,9 +6,8 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { DevPage } from "./pages/DevPage";
 import { InboxPage } from "./pages/InboxPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { ResultsPage } from "./pages/ResultsPage";
 import { SearchPage } from "./pages/SearchPage";
-import { SettingsPage } from "./pages/SettingsPage";
+import { ResultsPage, SettingsPage } from "./components/LazyPages";
 
 export const router = createBrowserRouter([
   {

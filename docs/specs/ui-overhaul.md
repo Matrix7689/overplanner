@@ -2,7 +2,7 @@
 
 - **Status:** approved 2026-12-29. The license and size questions in section 12 are answered; the one about imported tasks is open and matters only for phase 4.
 - **Written:** 2026-12-29, against Overplanner 0.23.0 (`07adfc5`) and ReactBits `9dccc7e`.
-- **Ships as:** four releases. 0.24.0 and 0.25.0 have shipped. Phases 3 and 4 follow the phone view (`mobile-view.md`), as 0.31.0 and 0.32.0. Each one works without the next.
+- **Ships as:** four releases. 0.24.0, 0.25.0 and 0.31.0 (phase 3) have shipped. Phase 4 follows as 0.32.0. Each one works without the next.
 
 ## 1. Goals and limits
 

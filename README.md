@@ -183,7 +183,8 @@ npm test
 ## Credits
 
 The checkboxes, switches, segmented controls, sliders, tooltips, menu highlight,
-shiny buttons, branch lines and fiber background are adapted from [ReactBits](https://reactbits.dev) by
+shiny buttons, branch lines, fiber background, card glow, rolling numbers, progress
+marks, loader and daily chart are adapted from [ReactBits](https://reactbits.dev) by
 [David Haz](https://github.com/DavidHDev).
 
 ## License

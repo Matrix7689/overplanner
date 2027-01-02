@@ -9,7 +9,7 @@ Screens narrower than 48rem get a phone view (`src/phone/`) at the same address:
 - **Home:** Overdue, Today and Pinned filters, then one row per category that opens in place
 - **Agenda:** what `/calendar` shows on phones. Tasks by due date, then pinned and the 10 newest without a date
 - **Inbox:** one tap files an item in its best suggested category
-- **Browse:** what `/search` shows on phones. Search, filters, every category and list, Results, Settings and backup status
+- **Browse:** what `/search` shows on phones. Search, filters, Results, every category and list, Settings and backup status
 - **Swiping:** right completes a task or archives a note, left pins or deletes. The same actions are in the editor
 
 If the PC can't be reached, it says so and links to Capture.
